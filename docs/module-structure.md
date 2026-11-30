@@ -9,6 +9,7 @@
 ```text
 .
 ├── .clang-format
+├── .clang-tidy
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── Bug提交.md
@@ -16,7 +17,7 @@
 │   │   ├── 维护任务.md
 │   │   └── 文档更新.md
 │   ├── workflows/
-│   │   └── clang-format.yml
+│   │   └── cpp-linter.yml
 │   └── pull_request_template.md
 ├── docs/
 │   ├── architecture.md
@@ -50,6 +51,7 @@
 | 文件 | 用途 |
 | --- | --- |
 | `.clang-format` | C++ 和 Qt 代码的统一排版配置，供本地工具、编辑器和 CI 共用。 |
+| [.clang-tidy](../.clang-tidy) | C++17 和 Qt 业务代码的静态分析基线，每项附有适用范围。 |
 | `README.md` | 项目简介、使用说明和快速入口。 |
 | `CONTRIBUTING.md` | Issue、Commit、PR 和编码规范的入口说明。 |
 | `VERSIONING.md` | 版本号和发布版本的管理规则。 |

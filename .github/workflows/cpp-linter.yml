@@ -1,0 +1,48 @@
+name: cpp-linter
+on: pull_request
+
+jobs:
+  cpp-linter:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 检查 C++ 和 Qt 代码格式
+        uses: cpp-linter/cpp-linter-action@v2
+        id: format
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          version: '23'
+          style: file
+          tidy-checks: '-*'
+          format-review: false
+          # only 'update' a single comment in a pull request thread.
+          # Pull requests from forks get a read-only token, so skip the comment there.
+          thread-comments: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'update' }}
+
+      - name: 格式检查失败时终止作业
+        if: steps.format.outputs.checks-failed > 0
+        run: exit 1
+
+      - name: 运行 C++ 静态分析
+        uses: cpp-linter/cpp-linter-action@v2
+        id: tidy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          version: '23'
+          style: ''
+          tidy-checks: ''
+          # Qt 排版样例引用示意头文件和 moc 产物，仅参与格式检查。
+          # ignore-tidy: 'test/qt_*_format_check.cpp|test/qt_format_check.cpp'
+          extra-args: '-std=c++17'
+          step-summary: true
+
+      - name: 静态分析失败时终止作业
+        if: steps.tidy.outputs.checks-failed > 0
+        run: exit 1

@@ -44,12 +44,12 @@ python tools/check_format.py
 | --- | --- |
 | `.clang-format` | 本地、编辑器和 CI 共用的排版配置 |
 | `tools/check_format.py` | 查找文件、校验工具版本；默认以 `--dry-run --Werror` 检查 |
-| `.github/workflows/clang-format.yml` | GitHub Actions 入口，使用 LLVM 23 的 `cpp-linter/cpp-linter-action@v2` |
+| `.github/workflows/cpp-linter.yml` | GitHub Actions 入口，依次运行 clang-format 格式检查和 clang-tidy 静态分析 |
 
 - **GitHub**：在仓库设置中启用 Actions。工作流使用 GitHub 提供的 Ubuntu runner。
 
 GitHub 工作流只在 PR 事件上运行，使用 Ubuntu runner、`actions/checkout@v7` 和 LLVM 23。它开启 `format-review: true`，将格式问题作为文件审查注释发布。任一文件排版不符，`checks-failed` 大于 0 时作业失败。工作流需要 `contents: read` 和 `pull-requests: write` 权限。若要求失败时禁止合并，在目标分支保护规则中启用该工作流的必需状态检查。[GitHub 分支保护](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
 
-GitHub 工作流使用 [C/C++ Linter Action](https://github.com/marketplace/actions/c-c-linter) 的 `cpp-linter/cpp-linter-action@v2`。`style: file` 读取仓库根目录的 `.clang-format`。当前配置保留 `tidy-checks: ''`，并通过 `checks-failed` 判断格式检查是否失败。[Action 输入和输出](https://cpp-linter.github.io/cpp-linter-action/)
+GitHub 工作流分两步调用 `cpp-linter/cpp-linter-action@v2`。格式检查读取 `.clang-format`，并在同仓库 PR 中更新格式汇总评论。发现格式问题时，作业立即失败并跳过静态分析。格式通过后，静态分析读取 `.clang-tidy`，结果可在作业摘要中查看。静态分析报告问题也会使作业失败。`test/` 中现有的 Qt 排版样例只参与格式检查，其中包含示意头文件和未生成的 `.moc` 文件。[Action 输入和输出](https://cpp-linter.github.io/cpp-linter-action/inputs-outputs/)
 
 本地脚本可用于提交前检查全部已跟踪及新增文件，GitHub Action 默认检查变更涉及的文件。两者共用根目录 `.clang-format`。
