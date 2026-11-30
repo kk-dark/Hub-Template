@@ -29,7 +29,6 @@ class EdgeCaseObject : public QObject {
 #endif
 
     // 连续的 Q_PROPERTY 需要保持可读的单行布局。
-    
     Q_PROPERTY(QString title READ title WRITE setTitle NOTIFY titleChanged)
     Q_PROPERTY(int state READ state WRITE setState NOTIFY stateChanged)
 
