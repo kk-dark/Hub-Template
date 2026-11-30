@@ -20,11 +20,8 @@ jobs:
           version: '23'
           style: file
           tidy-checks: '-*'
-          format-review: false
-          # only 'update' a single comment in a pull request thread.
-          # Pull requests from forks get a read-only token, so skip the comment there.
+          format-review: true
           thread-comments: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'update' }}
-          files-changed-only: false
 
       - name: 格式检查失败时终止作业
         if: steps.format.outputs.checks-failed > 0
@@ -43,7 +40,6 @@ jobs:
           # ignore-tidy: 'test/qt_*_format_check.cpp|test/qt_format_check.cpp'
           extra-args: '-std=c++17'
           step-summary: true
-          files-changed-only: false
 
       - name: 静态分析失败时终止作业
         if: steps.tidy.outputs.checks-failed > 0
