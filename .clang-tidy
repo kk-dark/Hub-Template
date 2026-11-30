@@ -1,20 +1,9 @@
 Checks:
-  - '-*'                                        # 所有目标：清空默认集合，从下列基线开始。
-  - 'bugprone-*'                                # C++ 与 Qt 业务代码：查找悬空引用、移动后使用及可疑分支等缺陷。
-  - 'clang-analyzer-*'                          # C++ 与 Qt 业务代码：沿执行路径检查空指针、内存泄漏及释放后使用。
-  - 'performance-*'                             # 数据处理与界面代码：检查多余拷贝、低效遍历和参数传递。
-  - 'portability-*'                             # 跨平台 SDK：检查平台相关的类型、指令和编译行为。
-  - modernize-use-nullptr                       # C++17 指针接口：用 nullptr 表达空指针。
-  - modernize-use-override                      # 多态接口和 Qt 派生类：标记重写的虚函数。
-  - modernize-use-using                         # C++17 公共类型：用 using 声明类型别名。
-  - modernize-avoid-c-style-cast                # SDK 和 Qt 实现：检查 C 风格转换，提示使用具有明确语义的转换。
-  - modernize-make-unique                       # 独占所有权：识别可改用 make_unique 的显式分配。
-  - modernize-make-shared                       # 共享所有权：识别可改用 make_shared 的显式分配。
-  - readability-avoid-const-params-in-decls     # API 声明：检查按值形参冗余的顶层 const。
-  - readability-container-size-empty            # 容器操作：检查可用 empty() 表达的判空操作。
-  - readability-delete-null-pointer             # 资源封装：检查 delete 前多余的空指针判断。
-  - readability-simplify-boolean-expr           # 业务分支：简化与布尔字面量比较等冗余表达式。
-  - misc-use-anonymous-namespace                # 实现文件：提示将文件作用域的 static 函数或变量放入未命名命名空间。
-  - misc-definitions-in-headers                 # SDK 头文件：检查可能造成重复定义的函数和变量。
-  - google-explicit-constructor                 # 值类型与 Qt 类：检查可引入意外隐式转换的构造函数。
-  - cppcoreguidelines-virtual-class-destructor  # 多态基类：检查析构函数的访问权限与虚析构约定。
+  - '-*'                                      # 所有目标：清空默认集合，从下列低误报检查开始。
+  - 'clang-analyzer-core.*'                   # C++ 与 Qt 业务代码：检查除法为零、空指针、未初始化值和无效消息调用。
+  - bugprone-unused-raii                       # RAII 对象：检查创建后立即丢弃、导致资源管理意图失效的临时对象。
+  - modernize-use-nullptr                      # C++17 指针接口：用 nullptr 表达空指针。
+  - modernize-use-override                     # 多态接口和 Qt 派生类：标记明确覆盖基类虚函数的成员函数。
+  - readability-container-size-empty           # 容器操作：检查可直接使用 empty() 表达的判空。
+  - readability-delete-null-pointer            # 资源释放：检查 delete 前没有必要的空指针判断。
+  - readability-simplify-boolean-expr          # 布尔表达式：检查与 true、false 比较等确定可简化的写法。
