@@ -29,10 +29,9 @@ class EdgeCaseObject : public QObject {
 #endif
 
     // 连续的 Q_PROPERTY 需要保持可读的单行布局。
-    // clang-format off
+    
     Q_PROPERTY(QString title READ title WRITE setTitle NOTIFY titleChanged)
     Q_PROPERTY(int state READ state WRITE setState NOTIFY stateChanged)
-    // clang-format on
 
 public:
     explicit EdgeCaseObject(QObject *parent = nullptr) : QObject(parent) {}
@@ -73,16 +72,12 @@ void connectUsingFunctionPointers(EdgeCaseObject *object, QObject *receiver) {
 
 void connectUsingLegacySyntax(EdgeCaseObject *object, QObject *receiver) {
     // 旧式 SIGNAL/SLOT 字符串语法需要保留完整表达式。
-    // clang-format off
     QObject::connect(object, SIGNAL(stateChanged(int)), receiver, SLOT(deleteLater()));
-    // clang-format on
 }
 
 QString translatedTitle(const QString &name, int count) {
     // 翻译源文本应保持为一个完整字符串，避免 lupdate 产生不同消息。
-    // clang-format off
     return QObject::tr("当前选中对象 %1，共 %2 个项目").arg(name).arg(count);
-    // clang-format on
 }
 
 Q_DECLARE_METATYPE(EdgeCaseObject *)
