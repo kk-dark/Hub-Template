@@ -8,8 +8,11 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: cpp-linter/cpp-linter-action@v2
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 检查 C++ 和 Qt 代码格式
+        uses: cpp-linter/cpp-linter-action@v2
         id: linter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -21,6 +24,7 @@ jobs:
           # only 'update' a single comment in a pull request thread.
           # Pull requests from forks get a read-only token, so skip the comment there.
           thread-comments: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'update' }}
-      - name: Fail on lint errors
+          
+      - name: 格式检查失败时终止工作流
         if: steps.linter.outputs.checks-failed > 0
         run: exit 1
