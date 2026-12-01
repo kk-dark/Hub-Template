@@ -52,6 +52,6 @@ jobs:
           # pr 自动评论检查结果
           # thread-comments: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'update' }}
 
-      - name: 代码格式或静态分析不通过
+      - name: 代码格式或静态分析是否通过
         if: steps.linter.outputs.checks-failed > 0
         run: exit 1
