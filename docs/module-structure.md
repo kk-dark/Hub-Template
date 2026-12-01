@@ -22,7 +22,7 @@
 ├── docs/
 │   ├── architecture.md
 │   ├── changelog-template.md
-│   ├── clang-format.md
+│   ├── cpp-linter.md
 │   ├── commit-and-pr-examples.md
 │   ├── cpp-api-design-guidelines.md
 │   ├── cpp-coding-guidelines.md
@@ -42,7 +42,6 @@
 │   ├── qt_edge_cases_format_check.cpp
 │   ├── qt_format_check.cpp
 │   └── qt_special_format_check.cpp
-├── tools/check_format.py
 ├── README.md
 └── VERSIONING.md
 ```
@@ -87,9 +86,7 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 | `qt-coding-guidelines.md` | Qt 5.15.2 和 Qt 6 的专属编码规范。 |
 | `technology-stack.md` | C++、Qt、CMake、第三方库和工具版本基线。 |
 | `module-structure.md` | 仓库目录结构和文件职责说明。 |
-| `clang-format.md` | clang-format 排版规则、本地检查方法和 CI 配置说明。 |
-
-`tools/check_format.py` 位于 `docs/` 同级的 `tools/` 目录，用于使用固定版本 clang-format 检查或修复仓库中的 C++ 和 Qt 文件。
+| `cpp-linter.md` | C/C++ Linter 说明，包含 clang-format 排版、clang-tidy 静态分析、本地检查方法和 CI 配置。 |
 
 规范之间的关系如下：
 
