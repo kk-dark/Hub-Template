@@ -185,5 +185,7 @@ static bool is_valid_port(int port);
 
 - 代码格式化统一使用项目配置的 `clang-format`。格式规则应提交为 `.clang-format`，并在 CI 中检查格式差异。
 - 静态检查统一使用项目配置的 `clang-tidy`。检查规则应提交为 `.clang-tidy`，并在 CI 中执行。
+- 在仓库根目录运行 `clang-tidy --verify-config` 校验规则。接入真实 Qt 目标时，先配置并构建目标以生成 moc 等文件，再使用 `clang-tidy -p build <源文件>` 读取该目标的 `compile_commands.json`，取得实际 Qt 头文件路径和编译宏。[本仓库的检查规则](../.clang-tidy)
+- 规则按误报风险分为低、中、高三组。低风险规则先作为 CI 门禁，中/高风险规则需要结合 Qt、ABI 和平台代码单独评估。
 - `clang-format` 的规则说明见 [ClangFormatStyleOptions](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)。
 - `clang-tidy` 的检查说明见 [Clang-Tidy Checks](https://clang.llvm.org/extra/clang-tidy/checks/list.html)。
