@@ -20,8 +20,10 @@ jobs:
           version: '23'
           style: file
           tidy-checks: '-*'
-          format-review: true
-          thread-comments: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'update' }}
+          ignore-format: ''
+          format-review: false
+          # pr 自动评论检查结果
+          # thread-comments: ${{ github.event.pull_request.head.repo.full_name == github.repository && 'update' }}
 
       - name: 格式检查失败时终止作业
         if: steps.format.outputs.checks-failed > 0
@@ -37,9 +39,9 @@ jobs:
           style: ''
           tidy-checks: ''
           # Qt 排版样例引用示意头文件和 moc 产物，仅参与格式检查。
-          # ignore-tidy: 'test/qt_*_format_check.cpp|test/qt_format_check.cpp'
+          ignore-tidy: ''
           extra-args: '-std=c++17'
-          step-summary: true
+          step-summary: false
 
       - name: 静态分析失败时终止作业
         if: steps.tidy.outputs.checks-failed > 0

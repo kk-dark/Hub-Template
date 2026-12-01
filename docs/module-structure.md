@@ -35,6 +35,7 @@
 │   └── technology-stack.md
 ├── CONTRIBUTING.md
 ├── test/
+│   ├── clang_tidy_low_risk.cpp
 │   ├── format_check.cpp
 │   ├── qt_additional_edge_cases_format_check.cpp
 │   ├── qt_comprehensive_format_check.cpp
