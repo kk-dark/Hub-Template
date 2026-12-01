@@ -101,3 +101,6 @@ CMakeLists.txt.user*
 *_qmlcache.qrc
 
 # End of https://www.toptal.com/developers/gitignore/api/c++,qt,cmake
+
+# Node.js 依赖目录，不提交本地安装的 npm 依赖
+node_modules/
