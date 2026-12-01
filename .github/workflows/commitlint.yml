@@ -43,3 +43,7 @@ jobs:
       - name: 检查 Push 中的最后一个 Commit
         if: github.event_name == 'push'
         run: npx commitlint --last --verbose
+
+      - name: 检查 Pull Request 标题
+        if: github.event_name == 'pull_request'
+        run: echo "${{ github.event.pull_request.title }}" | npx commitlint --verbose
