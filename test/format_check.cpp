@@ -3,9 +3,11 @@
 namespace format_check {
 class Sample {
 public:
-    Sample(const std::string &value) : value_(value) 
-    {
-        int a=10; if(a==10){int b = 5}; 
+    Sample(const std::string &value) : value_(value) {
+        int a = 10;
+        if (a == 10) {
+            int b = 5
+        };
     }
     const std::string &value() const { return value_; }
 
