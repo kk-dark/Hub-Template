@@ -2,7 +2,7 @@ name: commitlint
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, edited, ready_for_review, synchronize, reopened]
     branches: [main, master, develop]
 
   push:
@@ -40,10 +40,12 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npx commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
 
+      - name: 检查 Pull Request 标题
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx commitlint --verbose
+
       - name: 检查 Push 中的最后一个 Commit
         if: github.event_name == 'push'
         run: npx commitlint --last --verbose
-
-      - name: 检查 Pull Request 标题
-        if: github.event_name == 'pull_request'
-        run: echo "${{ github.event.pull_request.title }}" | npx commitlint --verbose
