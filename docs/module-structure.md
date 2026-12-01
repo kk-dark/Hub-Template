@@ -10,6 +10,13 @@
 .
 ├── .clang-format
 ├── .clang-tidy
+├── .nvmrc
+├── .husky/
+│   ├── .gitignore
+│   └── commit-msg
+├── commitlint.config.mjs
+├── package.json
+├── package-lock.json
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── Bug提交.md
@@ -17,6 +24,7 @@
 │   │   ├── 维护任务.md
 │   │   └── 文档更新.md
 │   ├── workflows/
+│   │   ├── commitlint.yml
 │   │   └── cpp-linter.yml
 │   └── pull_request_template.md
 ├── docs/
@@ -52,6 +60,10 @@
 | --- | --- |
 | `.clang-format` | C++ 和 Qt 代码的统一排版配置，供本地工具、编辑器和 CI 共用。 |
 | [.clang-tidy](../.clang-tidy) | C++17 和 Qt 业务代码的静态分析基线，每项附有适用范围。 |
+| `.nvmrc` | 本地和 CI 共用的 Node.js 主版本。 |
+| `.husky/commit-msg` | Git `commit-msg` 钩子，在提交创建前调用 commitlint。 |
+| `commitlint.config.mjs` | 继承 commitlint 官方 Conventional Commits 规则。 |
+| `package.json`、`package-lock.json` | 锁定 commitlint 工具依赖和本地检查命令。 |
 | `README.md` | 项目简介、使用说明和快速入口。 |
 | `CONTRIBUTING.md` | Issue、Commit、PR 和编码规范的入口说明。 |
 | `VERSIONING.md` | 版本号和发布版本的管理规则。 |
