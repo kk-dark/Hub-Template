@@ -12,6 +12,7 @@
 | 编译器 | 支持 C++17 的项目指定编译器 | 实际编译器版本由 CI 和发布平台共同确定。 |
 | 测试框架 | Qt Test 或项目指定的 C++ 测试框架 | 测试框架必须能覆盖 Domain、Presentation 和 Infrastructure。 |
 | 日志 | spdlog | 业务代码通过项目统一的日志封装使用日志库。 |
+| 提交检查 | Node.js 22、commitlint、Husky | 使用官方 Conventional Commits 规则校验 Commit 信息，并通过 `commit-msg` 钩子在本地提交前检查。 |
 
 ## Qt 版本
 
@@ -104,7 +105,8 @@ FluentUIStyle 上游已测试 Qt 5.15.2。使用 CMake 3.16 构建时，关闭�
 | 编译器 | 编译 C++17 代码 | `<项目指定版本>` | [MSVC](https://learn.microsoft.com/zh-cn/cpp/) · [GCC](https://gcc.gnu.org/) · [Clang](https://clang.llvm.org/) |
 | clang-format | C++/Qt 代码格式化 | `23.1.6` | [ClangFormat 手册](https://clang.llvm.org/docs/ClangFormat.html) |
 | clang-tidy | C++17 / Qt 静态检查 | CI 使用 LLVM `23` | [Clang-Tidy 手册](https://clang.llvm.org/extra/clang-tidy/) |
-| Doxygen | API 文档生成 | `<项目指定版本>` | [Doxygen 手册](https://www.doxygen.nl/manual/) |
+| Doxygen | API 文档生成 | `1.18.0` | [Doxygen 手册](https://www.doxygen.nl/manual/) |
+| commitlint | Commit 信息检查 | `@commitlint/cli` 21.x | [commitlint 文档](https://commitlint.js.org/) |
 
 工具配置必须提交到仓库，并在 CI 中使用相同规则。具体代码、注释和 API 约束分别见 [C++ 编码规范](cpp-coding-guidelines.md)、[C++ 注释规范](cpp-doxygen-introduction.md) 和 [C++ API 设计规范](cpp-api-design-guidelines.md)。
 

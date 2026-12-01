@@ -35,6 +35,10 @@
 
 类型使用小写英文，范围表示受影响的模块，可以省略。描述应说明具体变化，正文用于补充背景和实现细节，脚注用于记录关联议题或破坏性变更。
 
+Commit 格式由 [commitlint 官方 Conventional 配置](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional)校验。保证提交记录可以直接用于 Conventional Changelog。
+
+提交类型、冒号后的空格、标题非空、标题长度、正文和脚注空行等规则均采用官方预设。新提交必须使用 `type: description` 格式。
+
 | 改动类型 | 示例 |
 | --- | --- |
 | 新增功能 | `feat(export): 支持按日期导出订单` |
@@ -74,6 +78,21 @@ PR 默认由至少一名具备权限的维护者独立完成人工审核后合�
 版本号规则见 [版本控制规范](VERSIONING.md)。
 
 ## 编码规范
+
+本地检查最近一次 Commit：
+
+```powershell
+nvm on
+nvm use 22
+npm ci
+npm run lint:commit
+```
+
+如果删除过 `node_modules`，或者首次克隆仓库，必须先运行 `npm ci`。VS Code、命令行和其他 Git 客户端都会调用同一个 `.husky/commit-msg` Hook，不需要在编辑器中单独配置。当前 Hook 使用 `npx --no`，缺少本地依赖时不会联网安装。
+
+`npm ci` 会执行 `prepare` 脚本并安装 Husky。之后每次运行 `git commit` 时，`.husky/commit-msg` 会自动调用 commitlint 检查提交信息。提交信息不符合规则时，提交会被拒绝。
+
+完整的 Commit 和 PR 案例见 [Commit 与 PR 案例](docs/commit-and-pr-examples.md)。
 
 提交 C++ 或 Qt 代码前，按 [C/C++ Linter 说明](docs/cpp-linter.md) 完成本地格式检查和 clang-tidy 检查。
 

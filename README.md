@@ -30,4 +30,6 @@ Qt 编码规范适用于 Qt 5.15.2 和 Qt 6。Qt 代码同时遵循通用 C++ �
 
 - [Commit 与 PR 案例](docs/commit-and-pr-examples.md)
 
+Commit 信息由 commitlint 工作流自动检查。Node.js 环境和本地检查命令见 [贡献指南](CONTRIBUTING.md)。
+
 提交代码前，请先阅读 [贡献指南](CONTRIBUTING.md)，并按照仓库现有规范创建 Issue、Commit 和 PR。
