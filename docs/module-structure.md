@@ -12,6 +12,7 @@
 .
 ├── .clang-format
 ├── .clang-tidy
+├── Doxyfile
 ├── .nvmrc
 ├── .husky/
 │   ├── .gitignore
@@ -39,6 +40,7 @@
 │   ├── cpp-coding-guidelines.md
 │   ├── cpp-doxygen-introduction.md
 │   ├── cpp-doxygen-reference.md
+│   ├── doxygen.md
 │   ├── module-structure.md
 │   ├── qt-api-design-guidelines.md
 │   ├── qt-doxygen-guidelines.md
@@ -65,6 +67,7 @@
 | --- | --- |
 | `.clang-format` | C++ 和 Qt 代码的统一排版配置，供本地工具、编辑器和 CI 共用。 |
 | [.clang-tidy](../.clang-tidy) | C++17 和 Qt 业务代码的静态分析基线，每项附有适用范围。 |
+| `Doxyfile` | Doxygen 公共 C++/Qt API 文档生成配置。 |
 | `.nvmrc` | 本地和 CI 共用的 Node.js 主版本。 |
 | `.husky/commit-msg` | Git `commit-msg` 钩子，在提交创建前调用 commitlint。 |
 | `commitlint.config.mjs` | 继承 commitlint 官方 Conventional Commits 规则。 |
@@ -99,6 +102,7 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 | `cpp-coding-guidelines.md` | 通用 C++ 编码规范。 |
 | `cpp-doxygen-introduction.md` | 面向日常使用的精简 Doxygen 注释规范。 |
 | `cpp-doxygen-reference.md` | Doxygen 关键字和高级用法的详细参考。 |
+| `doxygen.md` | Doxygen 安装、生成命令、输入范围和文档检查说明。 |
 | `qt-doxygen-guidelines.md` | Qt 信号、槽、属性、模型和界面相关的注释规范。 |
 | `qt-api-design-guidelines.md` | Qt 公共 API 对 QObject、元对象、线程和 Qt 类型的补充规范。 |
 | `qt-coding-guidelines.md` | Qt 5.15.2 和 Qt 6 的专属编码规范。 |
