@@ -1,0 +1,80 @@
+name: Doxygen
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "Doxyfile"
+      - "docs/*doxygen*.md"
+      - ".github/workflows/doxygen.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "Doxyfile"
+      - "docs/*doxygen*.md"
+      - ".github/workflows/doxygen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 构建 Doxygen 文档
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes graphviz
+
+      - name: 安装 Doxygen 1.18.0
+        env:
+          DOXYGEN_VERSION: 1.18.0
+        run: |
+          curl --fail --location --retry 3 \
+            "https://www.doxygen.nl/files/doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz" \
+            --output "${RUNNER_TEMP}/doxygen.tar.gz"
+          tar --extract --gzip --file "${RUNNER_TEMP}/doxygen.tar.gz" --directory "${RUNNER_TEMP}"
+          echo "${RUNNER_TEMP}/doxygen-${DOXYGEN_VERSION}/bin" >> "${GITHUB_PATH}"
+          doxygen --version
+          dot -V
+
+      - name: 生成 API 文档
+        run: doxygen Doxyfile
+
+      - name: 检查文档入口
+        run: test -f docs/api/html/index.html
+
+      - name: 上传 Pages 构建产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/api/html
+
+  deploy:
+    name: 发布到 GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 配置 GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: 部署文档
+        id: deployment
+        uses: actions/deploy-pages@v4

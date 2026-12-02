@@ -52,3 +52,17 @@ doxygen Doxyfile
 ```
 
 检查 `docs/api/warnings.log`。新增公共 API 时，应修复文档错误和未记录公共实体的警告。当前配置将 `WARN_AS_ERROR` 保持为 `NO`，项目可以在稳定后将其改为 `YES`，再把文档警告作为必需检查。
+
+## GitHub Pages
+
+`.github/workflows/doxygen.yml` 会在以下事件构建文档。推送和 Pull Request 仅在匹配路径发生变化时触发：
+
+- 推送到 `main`，且修改了 `src/**`、`Doxyfile`、Doxygen 说明文档或该工作流。
+- 针对 `main` 的 Pull Request，且修改了上述路径。
+- 手动运行工作流。
+
+Pull Request 只构建并检查文档，不发布 Pages。推送到 `main` 或手动运行工作流时，构建产物会发布到 GitHub Pages。
+
+首次启用时，在仓库设置中将 **Pages → Build and deployment → Source** 设置为 **GitHub Actions**。工作流使用 `github-pages` 环境，并需要 `pages: write` 和 `id-token: write` 权限。相关配置遵循 [GitHub Pages 自定义工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
+
+工作流使用 GitHub 官方的 [configure-pages](https://github.com/actions/configure-pages)、[upload-pages-artifact](https://github.com/actions/upload-pages-artifact) 和 [deploy-pages](https://github.com/actions/deploy-pages) Actions。
