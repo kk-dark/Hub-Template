@@ -104,3 +104,6 @@ CMakeLists.txt.user*
 
 # Node.js 依赖目录，不提交本地安装的 npm 依赖
 node_modules/
+
+# Doxygen 本地生成目录和日志
+docs/api/

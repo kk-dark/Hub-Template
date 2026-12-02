@@ -108,6 +108,8 @@ Qt 公共 API 设计见 [Qt API 设计规范](docs/qt-api-design-guidelines.md)�
 
 C++ 注释规范见 [C++ 注释规范](docs/cpp-doxygen-introduction.md)。
 
+生成 API 文档见 [Doxygen 文档生成说明](docs/doxygen.md)。
+
 项目分层、依赖方向和模块边界见 [Qt 项目架构规范](docs/architecture.md)。
 
 语言、Qt、CMake 和第三方库基线见 [技术栈规范](docs/technology-stack.md)。

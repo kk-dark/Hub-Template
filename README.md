@@ -20,6 +20,7 @@
 - [技术栈规范](docs/technology-stack.md)
 - [C++ 注释规范](docs/cpp-doxygen-introduction.md)
 - [Doxygen 详细参考](docs/cpp-doxygen-reference.md)
+- [Doxygen 文档生成](docs/doxygen.md)
 - [Qt 编码规范](docs/qt-coding-guidelines.md)
 - [Qt 注释规范](docs/qt-doxygen-guidelines.md)
 - [发布说明模板](docs/changelog-template.md)
