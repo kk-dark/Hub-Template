@@ -13,6 +13,7 @@
 ├── .clang-format
 ├── .clang-tidy
 ├── Doxyfile
+├── cliff.toml
 ├── .nvmrc
 ├── .husky/
 │   ├── .gitignore
@@ -29,6 +30,7 @@
 │   ├── workflows/
 │   │   ├── commitlint.yml
 │   │   ├── cpp-linter.yml
+│   │   ├── changelog.yml
 │   │   └── doxygen.yml
 │   └── pull_request_template.md
 ├── docs/
@@ -42,6 +44,7 @@
 │   ├── cpp-doxygen-introduction.md
 │   ├── cpp-doxygen-reference.md
 │   ├── doxygen.md
+│   ├── git-cliff.md
 │   ├── module-structure.md
 │   ├── qt-api-design-guidelines.md
 │   ├── qt-doxygen-guidelines.md
@@ -69,6 +72,7 @@
 | `.clang-format` | C++ 和 Qt 代码的统一排版配置，供本地工具、编辑器和 CI 共用。 |
 | [.clang-tidy](../.clang-tidy) | C++17 和 Qt 业务代码的静态分析基线，每项附有适用范围。 |
 | `Doxyfile` | Doxygen 公共 C++/Qt API 文档生成配置。 |
+| `cliff.toml` | git-cliff 的提交分组和变更记录模板配置。 |
 | `.nvmrc` | 本地和 CI 共用的 Node.js 主版本。 |
 | `.husky/commit-msg` | Git `commit-msg` 钩子，在提交创建前调用 commitlint。 |
 | `commitlint.config.mjs` | 继承 commitlint 官方 Conventional Commits 规则。 |
@@ -85,7 +89,7 @@
 | --- | --- |
 | `.github/pull_request_template.md` | 创建 PR 时使用的默认正文模板。 |
 | `.github/ISSUE_TEMPLATE/` | Issue 模板，按缺陷、功能建议、维护任务和文档更新分类。 |
-| `.github/workflows/` | GitHub Actions 工作流，包括 C/C++ Linter、Commit/PR 标题检查和 Doxygen Pages 发布。 |
+| `.github/workflows/` | GitHub Actions 工作流，包括 C/C++ Linter、Commit/PR 标题检查、git-cliff 发布说明和 Doxygen Pages 发布。 |
 
 Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献指南](../CONTRIBUTING.md)。
 
@@ -104,6 +108,7 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 | `cpp-doxygen-introduction.md` | 面向日常使用的精简 Doxygen 注释规范。 |
 | `cpp-doxygen-reference.md` | Doxygen 关键字和高级用法的详细参考。 |
 | `doxygen.md` | Doxygen 安装、生成命令、输入范围和文档检查说明。 |
+| `git-cliff.md` | git-cliff 配置、提交分组、本地生成和 GitHub Release 流程。 |
 | `qt-doxygen-guidelines.md` | Qt 信号、槽、属性、模型和界面相关的注释规范。 |
 | `qt-api-design-guidelines.md` | Qt 公共 API 对 QObject、元对象、线程和 Qt 类型的补充规范。 |
 | `qt-coding-guidelines.md` | Qt 5.15.2 和 Qt 6 的专属编码规范。 |

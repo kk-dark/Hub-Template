@@ -106,7 +106,8 @@ FluentUIStyle 上游已测试 Qt 5.15.2。使用 CMake 3.16 构建时，关闭�
 | clang-format | C++/Qt 代码格式化 | `23.1.6` | [ClangFormat 手册](https://clang.llvm.org/docs/ClangFormat.html) |
 | clang-tidy | C++17 / Qt 静态检查 | CI 使用 LLVM `23` | [Clang-Tidy 手册](https://clang.llvm.org/extra/clang-tidy/) |
 | Doxygen | API 文档生成 | `1.18.0` | [Doxygen 手册](https://www.doxygen.nl/manual/) |
-| commitlint | Commit 信息检查 | `@commitlint/cli` 21.x | [commitlint 文档](https://commitlint.js.org/) |
+| commitlint | Commit 信息检查 | `@commitlint/cli` `21.3.0`、`@commitlint/config-conventional` `21.3.0` | [commitlint 文档](https://commitlint.js.org/) |
+| git-cliff | 根据 Conventional Commits 生成变更记录 | `2.14.2` | [git-cliff 文档](https://git-cliff.org/docs/) |
 
 工具配置必须提交到仓库，并在 CI 中使用相同规则。具体代码、注释和 API 约束分别见 [C++ 编码规范](cpp-coding-guidelines.md)、[C++ 注释规范](cpp-doxygen-introduction.md) 和 [C++ API 设计规范](cpp-api-design-guidelines.md)。
 
