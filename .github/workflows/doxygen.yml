@@ -45,7 +45,9 @@ jobs:
             "https://www.doxygen.nl/files/doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz" \
             --output "${RUNNER_TEMP}/doxygen.tar.gz"
           tar --extract --gzip --file "${RUNNER_TEMP}/doxygen.tar.gz" --directory "${RUNNER_TEMP}"
-          echo "${RUNNER_TEMP}/doxygen-${DOXYGEN_VERSION}/bin" >> "${GITHUB_PATH}"
+          DOXYGEN_BIN="${RUNNER_TEMP}/doxygen-${DOXYGEN_VERSION}/bin"
+          echo "${DOXYGEN_BIN}" >> "${GITHUB_PATH}"
+          export PATH="${DOXYGEN_BIN}:${PATH}"
           doxygen --version
           dot -V
 
