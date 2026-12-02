@@ -24,6 +24,7 @@
 - [Qt 编码规范](docs/qt-coding-guidelines.md)
 - [Qt 注释规范](docs/qt-doxygen-guidelines.md)
 - [发布说明模板](docs/changelog-template.md)
+- [git-cliff 变更记录](docs/git-cliff.md)
 
 Qt 编码规范适用于 Qt 5.15.2 和 Qt 6。Qt 代码同时遵循通用 C++ 编码规范和 Doxygen 注释规范。
 
