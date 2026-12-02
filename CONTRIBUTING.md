@@ -77,6 +77,10 @@ PR 默认由至少一名具备权限的维护者独立完成人工审核后合�
 
 版本号规则见 [版本控制规范](VERSIONING.md)。
 
+## 分支规范
+
+禁止直接向 `main` 推送。所有修改都应在符合命名规范的工作分支中完成，通过 Pull Request 并使用 Squash and merge 合并。完整流程见 [分支规范](docs/branching-guidelines.md)。
+
 ## 编码规范
 
 本地检查最近一次 Commit：
