@@ -40,10 +40,13 @@ jobs:
       - name: 安装 Doxygen 1.18.0
         env:
           DOXYGEN_VERSION: 1.18.0
+          DOXYGEN_SHA256: 14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90
         run: |
           curl --fail --location --retry 3 \
-            "https://www.doxygen.nl/files/doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz" \
+            --retry-all-errors \
+            "https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz" \
             --output "${RUNNER_TEMP}/doxygen.tar.gz"
+          echo "${DOXYGEN_SHA256}  ${RUNNER_TEMP}/doxygen.tar.gz" | sha256sum --check
           tar --extract --gzip --file "${RUNNER_TEMP}/doxygen.tar.gz" --directory "${RUNNER_TEMP}"
           DOXYGEN_BIN="${RUNNER_TEMP}/doxygen-${DOXYGEN_VERSION}/bin"
           echo "${DOXYGEN_BIN}" >> "${GITHUB_PATH}"
@@ -58,6 +61,7 @@ jobs:
         run: test -f docs/api/html/index.html
 
       - name: 上传 Pages 构建产物
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/api/html
