@@ -76,7 +76,7 @@
 | --- | --- |
 | `.github/pull_request_template.md` | 创建 PR 时使用的默认正文模板。 |
 | `.github/ISSUE_TEMPLATE/` | Issue 模板，按缺陷、功能建议、维护任务和文档更新分类。 |
-| `.github/workflows/` | GitHub Actions 工作流。新增或修改持续集成流程时使用。 |
+| `.github/workflows/` | GitHub Actions 工作流，包括 C/C++ Linter 和 Commit/PR 标题检查。 |
 
 Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献指南](../CONTRIBUTING.md)。
 
