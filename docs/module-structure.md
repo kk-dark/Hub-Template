@@ -2,7 +2,9 @@
 
 本文说明仓库当前的目录和文件职责。新增文件时，应放入与其用途对应的目录，并同步更新本文的目录树和说明。
 
-当前仓库以项目规范和协作配置为主，尚未设置 `src/`、`include/` 等源码目录。`test/` 下的 C++ 文件是用于验证 CI 格式检查的样例，不属于产品实现或正式测试代码。
+当前仓库以项目规范和协作配置为主，源码和测试目录尚未展开。正式开发时，运行时代码放在 `src/`，测试代码放在与 `src/` 同级的 `test/`，测试目录按源码模块组织。
+
+下方目录树包含后续开发预留的目录，实际不存在的目录应在对应功能开始开发时创建。
 
 ## 目录树
 
@@ -43,14 +45,16 @@
 │   ├── qt-coding-guidelines.md
 │   └── technology-stack.md
 ├── CONTRIBUTING.md
+├── src/
+│   ├── app/
+│   ├── ui/
+│   ├── presentation/
+│   ├── domain/
+│   └── infrastructure/
 ├── test/
-│   ├── clang_tidy_low_risk.cpp
-│   ├── format_check.cpp
-│   ├── qt_additional_edge_cases_format_check.cpp
-│   ├── qt_comprehensive_format_check.cpp
-│   ├── qt_edge_cases_format_check.cpp
-│   ├── qt_format_check.cpp
-│   └── qt_special_format_check.cpp
+│   ├── unit/
+│   ├── component/
+│   └── integration/
 ├── README.md
 └── VERSIONING.md
 ```
@@ -102,6 +106,18 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 | `module-structure.md` | 仓库目录结构和文件职责说明。 |
 | `cpp-linter.md` | C/C++ Linter 说明，包含 clang-format 排版、clang-tidy 静态分析、本地检查方法和 CI 配置。 |
 
+## `src/` 和 `test/`
+
+`src/` 保存产品运行时代码，按架构层组织。推荐的层次和职责见 [Qt 项目架构规范](architecture.md)。
+
+`test/` 与 `src/` 同级，保存正式测试代码，不属于运行时模块。测试目录应按测试类型和被测源码模块组织：
+
+| 目录 | 用途 |
+| --- | --- |
+| `test/unit/` | 测试单个实体、函数或服务。 |
+| `test/component/` | 测试多个模块协作时的行为。 |
+| `test/integration/` | 测试外部依赖、完整流程或真实组件集成。 |
+
 规范之间的关系如下：
 
 ```text
@@ -124,4 +140,5 @@ CONTRIBUTING.md
 - 新增协作配置放入 `.github/` 下对应目录。
 - 新增规范、参考资料和较长的使用说明放入 `docs/`。
 - 根目录只保留项目入口文档和仓库级管理文件。
+- 运行时代码放入 `src/`，正式测试代码放入与其同级的 `test/`。
 - 新增目录或文件后，必须更新本文的目录树和文件说明。

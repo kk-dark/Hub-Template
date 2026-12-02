@@ -173,27 +173,28 @@ int main(int argc, char* argv[])
 目录结构只用于表达模块边界，不要求每个项目都创建全部子目录。运行时代码和测试代码分开，`app/` 是组合根，不能视为独立业务层。
 
 ```text
-src/
-├── app/
-│   ├── main.cpp
-│   └── composition/
-├── ui/
-│   ├── widgets/
-│   ├── qml/
-│   └── resources/
-├── presentation/
-│   ├── view_models/
-│   └── controllers/
-├── domain/
-│   ├── entities/
-│   ├── services/
-│   └── ports/
-├── infrastructure/
-│   ├── database/
-│   ├── network/
-│   ├── filesystem/
-│   └── platform/
-└── tests/
+.
+├── src/
+│   ├── app/
+│   │   ├── main.cpp
+│   │   └── composition/
+│   ├── ui/
+│   │   ├── widgets/
+│   │   ├── qml/
+│   │   └── resources/
+│   ├── presentation/
+│   │   ├── view_models/
+│   │   └── controllers/
+│   ├── domain/
+│   │   ├── entities/
+│   │   ├── services/
+│   │   └── ports/
+│   └── infrastructure/
+│       ├── database/
+│       ├── network/
+│       ├── filesystem/
+│       └── platform/
+└── test/
     ├── unit/
     ├── component/
     └── integration/
@@ -208,7 +209,7 @@ src/
 | `src/presentation/` | ViewModel / Controller 层 | 页面状态、数据转换和命令分发。 |
 | `src/domain/` | Service / Domain 层 | 业务实体、业务服务和下层抽象接口。 |
 | `src/infrastructure/` | Infrastructure 层 | 数据库、网络、文件、设备和平台实现。 |
-| `tests/` | 测试支撑目录 | 单元、组件和集成测试，不属于运行时架构层。 |
+| `test/` | 测试支撑目录 | 与 `src/` 同级，保存单元、组件和集成测试，不属于运行时架构层。 |
 
 - `entities/` 保存业务实体，`services/` 保存业务规则，`ports/` 保存 Domain 依赖的抽象接口。
 - `widgets/`、`qml/` 和 `resources/` 都属于 UI 层。`resources/` 只保存界面资源，不保存业务数据访问代码。
@@ -220,7 +221,7 @@ src/
 - `presentation/` 中只有少量页面状态代码时，可以并入 `ui/`，仍需保持 UI 不直接执行业务逻辑。
 - `domain/ports/` 只有少量接口时，可以与对应的 Domain 服务放在同一目录。
 - `database/`、`network/`、`filesystem/` 或 `platform/` 没有对应实现时，不创建空目录。
-- `tests/` 保持在 `src/` 外部，避免把测试误认为运行时模块。
+- `test/` 保持在 `src/` 外部，避免把测试误认为运行时模块。
 
 项目规模扩大或模块边界变得清晰后，再拆分对应子目录。目录名称可以按项目模块调整，但层职责和依赖方向必须保持一致。
 
