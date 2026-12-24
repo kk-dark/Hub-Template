@@ -18,6 +18,7 @@
 - [Qt API 设计规范](docs/qt-api-design-guidelines.md)
 - [Qt 项目架构规范](docs/architecture.md)
 - [技术栈规范](docs/technology-stack.md)
+- [CMake 编码规范](docs/cmake-guidelines.md)
 - [C++ 注释规范](docs/cpp-doxygen-introduction.md)
 - [Doxygen 详细参考](docs/cpp-doxygen-reference.md)
 - [Doxygen 文档生成](docs/doxygen.md)

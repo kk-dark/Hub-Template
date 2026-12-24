@@ -114,6 +114,8 @@ C++ 注释规范见 [C++ 注释规范](docs/cpp-doxygen-introduction.md)。
 
 语言、Qt、CMake 和第三方库基线见 [技术栈规范](docs/technology-stack.md)。
 
+CMake 构建文件编写见 [CMake 编码规范](docs/cmake-guidelines.md)。
+
 Qt 编码规范见 [Qt 编码规范](docs/qt-coding-guidelines.md)。
 
 Qt 注释规范见 [Qt 注释规范](docs/qt-doxygen-guidelines.md)。

@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 编程语言 | C++17 | 新代码必须使用 C++17 及以上语言特性。 |
 | GUI 框架 | Qt 5.15.2 | 项目默认使用 Qt 5.15.2。Qt 6 项目必须在项目级文档中明确声明版本。 |
-| 构建系统 | CMake 3.16 或更高版本 | 新项目的最低版本必须写入 `cmake_minimum_required()`。 |
+| 构建系统 | CMake 3.25 或更高版本 | 新项目的最低版本必须写入 `cmake_minimum_required()`。 |
 | 编译器 | 支持 C++17 的项目指定编译器 | 实际编译器版本由 CI 和发布平台共同确定。 |
 | 测试框架 | Qt Test 或项目指定的 C++ 测试框架 | 测试框架必须能覆盖 Domain、Presentation 和 Infrastructure。 |
 | 日志 | spdlog | 业务代码通过项目统一的日志封装使用日志库。 |
@@ -30,7 +30,7 @@
 
 ## 构建系统
 
-- CMake 最低版本为 3.16。
+- CMake 最低版本为 3.25。
 - 依赖必须通过目标级别的 `target_link_libraries()` 和 `target_include_directories()` 声明。
 - 禁止通过全局目录设置隐藏模块依赖。
 - Qt 模块必须通过 `find_package(Qt5 5.15 REQUIRED COMPONENTS ...)` 声明。
@@ -40,7 +40,7 @@
 示例：
 
 ```cmake
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.25)
 
 project(example LANGUAGES CXX)
 
@@ -85,7 +85,7 @@ target_link_libraries(example
 
 [Qt Advanced Stylesheets](https://github.com/githubuser0xFFFF/Qt-Advanced-Stylesheets) 用于 Qt 样式表和主题管理。标签页停靠功能由上表中的 ADS 提供。
 
-FluentUIStyle 上游已测试 Qt 5.15.2。使用 CMake 3.16 构建时，关闭要求 CMake 3.19 及以上版本的可选无边框组件（`-DBUILD_FRAMELESS=OFF`）。详见[上游注意事项](https://github.com/XHY-ChuJian/FluentUIStyle#注意事项)。
+FluentUIStyle 上游已测试 Qt 5.15.2。当前项目最低 CMake 版本为 3.25，满足其可选无边框组件要求的 CMake 3.19 及以上版本。详见[上游注意事项](https://github.com/XHY-ChuJian/FluentUIStyle#注意事项)。
 
 依赖选择必须满足：
 
@@ -101,7 +101,7 @@ FluentUIStyle 上游已测试 Qt 5.15.2。使用 CMake 3.16 构建时，关闭�
 
 | 工具 | 用途 | 版本 | 官方链接 |
 | --- | --- | --- | --- |
-| CMake | 配置和生成构建文件 | `>= 3.16` | [CMake 文档](https://cmake.org/documentation/) |
+| CMake | 配置和生成构建文件 | `>= 3.25` | [CMake 文档](https://cmake.org/documentation/) |
 | 编译器 | 编译 C++17 代码 | `<项目指定版本>` | [MSVC](https://learn.microsoft.com/zh-cn/cpp/) · [GCC](https://gcc.gnu.org/) · [Clang](https://clang.llvm.org/) |
 | clang-format | C++/Qt 代码格式化 | `23.1.6` | [ClangFormat 手册](https://clang.llvm.org/docs/ClangFormat.html) |
 | clang-tidy | C++17 / Qt 静态检查 | CI 使用 LLVM `23` | [Clang-Tidy 手册](https://clang.llvm.org/extra/clang-tidy/) |
