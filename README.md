@@ -21,6 +21,7 @@
 - [Qt 项目架构规范](docs/architecture.md)
 - [技术栈规范](docs/technology-stack.md)
 - [CMake 编码规范](docs/cmake-guidelines.md)
+- [测试规范](docs/testing-guidelines.md)
 - [C/C++ Linter 规范](docs/cpp-linter.md)
   clang-format 和 clang-tidy 的本地使用、CI 检查及配置说明。
 - [C++ 注释规范](docs/cpp-doxygen-introduction.md)
