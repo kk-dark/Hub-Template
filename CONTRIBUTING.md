@@ -73,6 +73,8 @@ Closes #
 
 PR 默认由至少一名具备权限的维护者独立完成人工审核，并使用 **Squash and merge** 合并。
 
+影响多个模块或模块边界、公共 API/ABI、协议、数据格式，或涉及关键技术取舍的变更，须先按 [架构决策记录规范](docs/adr.md) 新建 `Proposed` ADR，再开始实现。ADR 应关联对应 Issue 和 PR。
+
 ## 版本号规范
 
 版本号规则见 [版本控制规范](VERSIONING.md)，变更记录生成和发布流程见 [git-cliff 变更记录](docs/git-cliff.md)。

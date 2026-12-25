@@ -12,6 +12,8 @@
   分支创建、命名、Pull Request 合并和分支删除规则。
 - [目录结构](docs/module-structure.md)
   仓库目录和文件职责说明。
+- [架构决策记录规范](docs/adr.md)
+  ADR 的适用范围、状态、命名规则和记录模板。具体决策保存在 `docs/adr/`。
 
 ## 开发规范
 
