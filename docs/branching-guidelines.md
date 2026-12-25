@@ -17,7 +17,7 @@
 4. 在本地完成适用的格式检查、静态分析和测试。
 5. 推送工作分支并创建 Pull Request，目标分支为 `main`。
 6. 根据审核意见修改并推送到同一工作分支。
-7. 审核通过且必要检查通过后，使用 Squash and merge 合并。
+7. 审核通过且必要检查通过后，默认使用 **Squash and merge** 合并。
 8. 合并完成后删除远程工作分支和本地对应分支。
 
 一个分支只处理一个相互关联的问题。发现范围明显扩大时，应拆分为多个 Issue、分支和 Pull Request。
@@ -62,7 +62,7 @@
 - Pull Request 标题遵循 Commitlint 规范，并概括合并后整组改动的主要结果。
 - Pull Request 正文使用仓库模板，说明变更简述，并在完整解决议题时使用 `Fixes #123`。
 - Pull Request 必须通过自动检查和人工审核后才能合并。
-- 统一使用 **Squash and merge**，将一个 Pull Request 压缩为一个最终提交。
+- Pull Request 的默认合并方式为 **Squash and merge**，将一个 Pull Request 压缩为一个最终提交。
 - Squash 后的最终提交标题必须准确概括整个 Pull Request，并符合 Commitlint 规范。
 - 未解决的讨论、失败的检查或未完成的验证不得通过合并。
 
