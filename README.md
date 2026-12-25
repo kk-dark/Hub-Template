@@ -8,6 +8,8 @@
   Issue、Commit、PR 和代码规范的入口说明。
 - [版本控制规范](VERSIONING.md)
   版本号、版本发布和变更说明规则。
+- [分支规范](docs/branching-guidelines.md)
+  分支创建、命名、Pull Request 合并和分支删除规则。
 - [目录结构](docs/module-structure.md)
   仓库目录和文件职责说明。
 
@@ -19,6 +21,8 @@
 - [Qt 项目架构规范](docs/architecture.md)
 - [技术栈规范](docs/technology-stack.md)
 - [CMake 编码规范](docs/cmake-guidelines.md)
+- [C/C++ Linter 规范](docs/cpp-linter.md)
+  clang-format 和 clang-tidy 的本地使用、CI 检查及配置说明。
 - [C++ 注释规范](docs/cpp-doxygen-introduction.md)
 - [Doxygen 详细参考](docs/cpp-doxygen-reference.md)
 - [Doxygen 文档生成](docs/doxygen.md)
