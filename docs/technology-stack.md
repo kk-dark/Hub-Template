@@ -12,6 +12,7 @@
 | 编译器 | 支持 C++17 的项目指定编译器 | 实际编译器版本由 CI 和发布平台共同确定。 |
 | 测试框架 | Qt Test 或项目指定的 C++ 测试框架 | 测试框架必须能覆盖 Domain、Presentation 和 Infrastructure。 |
 | 日志 | spdlog | 业务代码通过项目统一的日志封装使用日志库。 |
+| MCP 协议 | MCP + JSON-RPC 2.0 | 使用 MCP 时，消息格式和调用约定必须遵循 JSON-RPC 2.0。 |
 | 提交检查 | Node.js 22、commitlint、Husky | 使用官方 Conventional Commits 规则校验 Commit 信息，并通过 `commit-msg` 钩子在本地提交前检查。 |
 
 ## Qt 版本
@@ -27,6 +28,14 @@
 - 禁止依赖编译器默认语言标准。
 - 新代码必须遵循 [C++ 编码规范](cpp-coding-guidelines.md) 和 [C++ API 设计规范](cpp-api-design-guidelines.md)。
 - 需要更高语言标准时，必须在技术栈文档和构建配置中同时更新，并说明兼容性影响。
+
+## MCP 协议
+
+- 项目如使用 MCP 协议，消息必须遵循 JSON-RPC 2.0 的请求、响应、通知、错误和标识符约定。
+- MCP 工具、资源和提示的具体语义必须遵循所采用 MCP 版本的官方规范，不得自行改变 JSON-RPC 消息字段的含义。
+- 对外暴露的 MCP 方法必须明确参数结构、返回结果和错误码，并保持请求与响应的 `id` 可对应。
+- 发生协议错误时，使用 JSON-RPC 规定的错误对象返回错误信息，不使用自定义的顶层错误格式替代标准响应。
+- 详细格式见 [JSON-RPC 2.0 官方规范](https://www.jsonrpc.org/specification)。
 
 ## 构建系统
 
