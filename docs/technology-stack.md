@@ -10,7 +10,7 @@
 | GUI 框架 | Qt 5.15.2 | 项目默认使用 Qt 5.15.2。Qt 6 项目必须在项目级文档中明确声明版本。 |
 | 构建系统 | CMake 3.25 或更高版本 | 新项目的最低版本必须写入 `cmake_minimum_required()`。 |
 | 编译器 | 支持 C++17 的项目指定编译器 | 实际编译器版本由 CI 和发布平台共同确定。 |
-| 测试框架 | Qt Test 或项目指定的 C++ 测试框架 | 测试框架必须能覆盖 Domain、Presentation 和 Infrastructure。 |
+| 测试框架 | GoogleTest 与 Qt Test | 纯 C++ 核心代码使用 GoogleTest，Qt 对象和事件循环相关代码使用 Qt Test，统一由 CTest 注册。 |
 | 日志 | spdlog | 业务代码通过项目统一的日志封装使用日志库。 |
 | MCP 协议 | MCP + JSON-RPC 2.0 | 使用 MCP 时，消息格式和调用约定必须遵循 JSON-RPC 2.0。 |
 | 提交检查 | Node.js 22、commitlint、Husky | 使用官方 Conventional Commits 规则校验 Commit 信息，并通过 `commit-msg` 钩子在本地提交前检查。 |
