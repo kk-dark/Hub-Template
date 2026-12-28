@@ -83,7 +83,60 @@ test/
 - 测试名称描述行为和条件，不描述实现细节，例如 `RejectsExpiredOrder` 或 `ReturnsEmptyResultWhenNoMatch`。
 - 不使用 `test1`、`new_test`、`temp` 等无法表达测试对象的名称。
 
-## 5. 测试内容要求
+## 5. 测试框架选择
+
+测试框架按被测代码是否依赖 Qt 选择，不按测试目录层级选择：
+
+| 被测代码 | 指定框架 | 适用范围 |
+| --- | --- | --- |
+| 纯 C++ 核心代码 | GoogleTest | `domain/` 中不依赖 Qt 的实体、值对象、服务和算法，以及不依赖 Qt 的基础设施适配逻辑。 |
+| Qt 代码 | Qt Test | `QObject`、Widget、Model、Signal/Slot、事件循环、线程亲和性和 Qt 元对象行为。 |
+| 同时包含两类代码的功能 | 拆分为两个测试目标 | 纯逻辑使用 GoogleTest，Qt 适配层使用 Qt Test，通过接口或 fixture 验证两者之间的边界。 |
+
+纯 C++ 测试不得为了使用断言而引入 Qt Test 或启动 Qt 应用对象。Qt Test 测试可以调用纯 C++ 核心，但业务规则仍应在 GoogleTest 单元测试中覆盖，避免把核心逻辑绑定到 Qt 测试运行时。
+
+### GoogleTest 示例
+
+以下测试只验证纯 C++ 服务，不包含 Qt 类型或事件循环：
+
+```cpp
+#include <gtest/gtest.h>
+
+TEST(OrderServiceTest, RejectsExpiredOrder)
+{
+    // 使用内存数据验证业务规则。
+    EXPECT_FALSE(order_service.accept(expired_order));
+}
+```
+
+### Qt Test 示例
+
+以下测试验证 Qt 对象的信号行为：
+
+```cpp
+#include <QtTest/QSignalSpy>
+#include <QtTest/QTest>
+
+class OrderModelTest : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void emitsChangedSignal();
+};
+```
+
+测试目标应只链接实际需要的框架。GoogleTest 使用 `GTest::gtest_main` 或项目统一封装目标，Qt Test 使用 `Qt5::Test`。两类测试都通过 CTest 注册，测试名称应体现测试层和被测模块。
+
+```cmake
+# 为纯 C++ 单元测试链接被测目标和 GoogleTest 主程序。
+target_link_libraries(order_test PRIVATE order GTest::gtest_main)
+
+# 为 Qt 组件测试链接被测目标和 Qt Test 模块。
+target_link_libraries(order_model_test PRIVATE order_model Qt5::Test)
+```
+
+## 6. 测试内容要求
 
 - 新增公共 API 必须覆盖正常路径、边界条件和可观察的错误路径。
 - 修复缺陷必须先有能够复现原问题的测试，再修改实现。
@@ -94,15 +147,15 @@ test/
 - 测试数据应在测试中创建或由明确的 fixture 提供，禁止依赖开发者本机路径、时间和环境变量。
 - 测试必须可重复运行，不能依赖测试执行顺序。
 
-## 6. Qt 测试
+## 7. Qt 测试
 
-- Widget、Model、Signal/Slot 和 QObject 生命周期测试使用项目指定的 Qt Test 或兼容测试框架。
+- Widget、Model、Signal/Slot 和 QObject 生命周期测试使用 Qt Test。
 - GUI 测试只验证展示、输入和状态通知，业务规则应在 Domain 或 Service 测试中覆盖。
 - 需要事件循环的测试必须明确创建和销毁 Qt 应用对象，并避免依赖真实窗口显示。
 - 异步操作必须等待明确的信号、状态或超时结果，禁止使用无条件延时掩盖竞态。
 - Qt 自动生成的 `moc_*.cpp`、`ui_*.h` 和 `qrc_*.cpp` 不属于手写测试文件。
 
-## 7. CMake 和 CTest
+## 8. CMake 和 CTest
 
 测试目标必须由 `BUILD_TESTING` 控制，并通过 CTest 注册。测试目标只链接被测目标、测试框架和测试替身，不复制生产源文件列表。具体构建写法见 [CMake 编码规范](cmake-guidelines.md)。
 
@@ -115,7 +168,7 @@ add_test(NAME unit_domain_order COMMAND order_test)
 add_test(NAME component_presentation_order_view_model COMMAND order_view_model_test)
 ```
 
-## 8. 提交前检查
+## 9. 提交前检查
 
 - [ ] 测试代码位于与 `src/` 同级的 `test/` 目录。
 - [ ] 测试目录按 `unit`、`component`、`integration` 或必要的 `e2e` 划分。
@@ -123,6 +176,7 @@ add_test(NAME component_presentation_order_view_model COMMAND order_view_model_t
 - [ ] 新增 API、修复缺陷和边界行为都有对应测试。
 - [ ] 测试不依赖本机路径、执行顺序或真实外部服务。
 - [ ] 测试目标已接入 CTest，并能在干净构建目录中运行。
+- [ ] 纯 C++ 测试使用 GoogleTest，Qt 对象和事件循环测试使用 Qt Test。
 
 ## 参考资料
 
