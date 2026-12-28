@@ -47,24 +47,24 @@ git status --short --branch
 git push -u origin <工作分支>
 
 # 使用仓库 PR 模板创建 Pull Request，正文文件应包含变更简述、验证结果和 Issue 关联关系。
-gh pr create --repo kk-dark/cpp-qt-agent-codehub `
+gh pr create --repo kk-dark/Hub-Template `
     --base main `
     --head <工作分支> `
     --title "<符合 Conventional Commits 的 PR 标题>" `
     --body-file <PR 正文文件>
 
 # 持续等待必要 CI 检查完成，避免在检查仍运行或失败时进入合并步骤。
-gh pr checks <PR 编号> --repo kk-dark/cpp-qt-agent-codehub --watch
+gh pr checks <PR 编号> --repo kk-dark/Hub-Template --watch
 
 # 以 Comment 记录自审范围、验证结果和合并结论。作者不得提交 Approve。
 gh pr review <PR 编号> `
-    --repo kk-dark/cpp-qt-agent-codehub `
+    --repo kk-dark/Hub-Template `
     --comment `
     --body-file <自审正文文件>
 
 # 通过仓库默认的 Squash and merge 合并，并在合并成功后删除远程工作分支。
 gh pr merge <PR 编号> `
-    --repo kk-dark/cpp-qt-agent-codehub `
+    --repo kk-dark/Hub-Template `
     --squash `
     --auto `
     --delete-branch
