@@ -10,6 +10,8 @@
   版本号、版本发布和变更说明规则。
 - [分支规范](docs/branching-guidelines.md)
   分支创建、命名、Pull Request 合并和分支删除规则。
+- [架构决策记录](docs/adr.md)
+  重大架构变更、关键取舍和技术选型的记录入口。
 - [目录结构](docs/module-structure.md)
   仓库目录和文件职责说明。
 
@@ -19,6 +21,7 @@
 - [C++ API 设计规范](docs/cpp-api-design-guidelines.md)
 - [Qt API 设计规范](docs/qt-api-design-guidelines.md)
 - [Qt 项目架构规范](docs/architecture.md)
+- [架构决策记录](docs/adr.md)
 - [技术栈规范](docs/technology-stack.md)
 - [CMake 编码规范](docs/cmake-guidelines.md)
 - [测试规范](docs/testing-guidelines.md)
