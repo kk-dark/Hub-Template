@@ -56,7 +56,9 @@ git switch -c docs/branching-guidelines
 | 测试修改 | `test/` | `test/export-date-range` |
 | 撤销修改 | `revert/` | `revert/remove-date-filter` |
 
-分支前缀应与该分支最终提交的主要目的保持一致。不使用与 [Commitlint 规范](../CONTRIBUTING.md#commit-和-pr-规范) 类型不一致的前缀。
+按 [Issue 类型映射](../CONTRIBUTING.md#提交-issue)和预计改动选前缀。缺陷用 `fix/`，调研和设计按产物选择，例如沉淀设计文档用 `docs/`，仅交付调研结论时无需建分支。`bug/`、`research/` 和 `design/` 均不作为分支前缀。
+
+同一目标的实现方式发生变化时，沿用已有分支，在 PR 正文说明变化，Commit 和 PR 类型按实际改动确定。若出现独立目标，另建 Issue 和分支。
 
 分支名还应遵守以下规则：
 
@@ -90,7 +92,7 @@ Pull Request 生命周期较长时，应及时将 `main` 的最新变更同步�
 
 - [ ] 修改不在 `main` 分支直接完成。
 - [ ] 分支从最新的 `main` 创建。
-- [ ] 分支前缀与改动类型一致。
+- [ ] 分支前缀符合命名规范，交付类型发生变化时已在 PR 说明。
 - [ ] Commit 和 PR 标题符合 Commitlint 规范。
 - [ ] 已完成适用的本地检查和测试。
 - [ ] 最新提交已有自审 Comment，必要 CI 通过，无阻塞讨论。
