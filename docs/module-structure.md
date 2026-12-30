@@ -28,13 +28,27 @@
 │   │   ├── 维护任务.md
 │   │   └── 文档更新.md
 │   ├── workflows/
+│   │   ├── agent-workflow.yml
 │   │   ├── commitlint.yml
 │   │   ├── cpp-linter.yml
 │   │   ├── changelog.yml
 │   │   └── doxygen.yml
 │   └── pull_request_template.md
+├── .codex/
+│   ├── config.toml
+│   └── agents/
+│       ├── implementer.toml
+│       ├── researcher.toml
+│       ├── reviewer.toml
+│       └── verifier.toml
+├── AGENTS.md
 ├── docs/
 │   ├── adr.md
+│   ├── adr/
+│   │   ├── 0001-introduce-adr-guidelines.md
+│   │   └── 0002-codex-multiagent.md
+│   ├── agent-github.md
+│   ├── agent-workflow.md
 │   ├── architecture.md
 │   ├── branching-guidelines.md
 │   ├── changelog-template.md
@@ -45,6 +59,10 @@
 │   ├── cpp-coding-guidelines.md
 │   ├── cpp-doxygen-introduction.md
 │   ├── cpp-doxygen-reference.md
+│   ├── diagrams/
+│   │   ├── plan.mmd
+│   │   ├── work.mmd
+│   │   └── deliver.mmd
 │   ├── doxygen.md
 │   ├── git-cliff.md
 │   ├── module-structure.md
@@ -54,6 +72,8 @@
 │   ├── testing-guidelines.md
 │   └── technology-stack.md
 ├── CONTRIBUTING.md
+├── tools/
+│   └── check_agents.py
 ├── src/
 │   ├── app/
 │   ├── ui/
@@ -81,6 +101,8 @@
 | `commitlint.config.mjs` | 继承 commitlint 官方 Conventional Commits 规则。 |
 | `package.json`、`package-lock.json` | 锁定 commitlint 工具依赖和本地检查命令。 |
 | `README.md` | 项目简介、使用说明和快速入口。 |
+| `AGENTS.md` | Agent 共用的任务边界、ADR、验证和授权约束。 |
+| `tools/check_agents.py` | 用 Python 标准库离线检查角色、ADR、文档链接和状态机。 |
 | `CONTRIBUTING.md` | Issue、Commit、PR 和编码规范的入口说明。 |
 | `VERSIONING.md` | 版本号和发布版本的管理规则。 |
 
@@ -92,9 +114,13 @@
 | --- | --- |
 | `.github/pull_request_template.md` | 创建 PR 时使用的默认正文模板。 |
 | `.github/ISSUE_TEMPLATE/` | Issue 模板，按缺陷、功能建议、维护任务和文档更新分类。 |
-| `.github/workflows/` | GitHub Actions 工作流，包括 C/C++ Linter、Commit/PR 标题检查、git-cliff 发布说明和 Doxygen Pages 发布。 |
+| `.github/workflows/` | GitHub Actions 工作流，包括 Agent 配置检查、C/C++ Linter、Commit/PR 标题检查、git-cliff 发布说明和 Doxygen Pages 发布。 |
 
 Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献指南](../CONTRIBUTING.md)。
+
+## `.codex/`
+
+`.codex/config.toml` 保存可提交的项目级 Codex 配置。`agents/` 中每个 TOML 文件定义一个按需调用的角色。角色说明见 [Codex 多 Agent 工作流](agent-workflow.md)。项目配置在 Codex 信任仓库后生效，且 Agent 继承主会话权限。
 
 ## `docs/`
 
@@ -102,7 +128,11 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 
 | 文件 | 用途 |
 | --- | --- |
-| `adr.md` | 重大架构变更、关键取舍和技术选型的决策记录。 |
+| `adr.md` | ADR 适用范围、命名、状态、模板和提交规范。 |
+| `adr/` | 独立的决策记录，包括 [ADR-0001](adr/0001-introduce-adr-guidelines.md) 与 [ADR-0002](adr/0002-codex-multiagent.md)。 |
+| `agent-github.md` | 协调者管理 Issue、分支、提交、PR 和合并的操作手册。 |
+| `agent-workflow.md` | Codex 多 Agent 角色、上下文分层、交接和状态迁移。 |
+| `diagrams/` | 规划、实现和交付阶段的 Mermaid 源文件，与工作流中的代码块同步。 |
 | `architecture.md` | Qt 项目的分层、依赖方向、模块边界和测试约束。 |
 | `branching-guidelines.md` | 分支创建、命名、Pull Request 合并和分支删除规则。 |
 | `changelog-template.md` | 版本发布说明和附件列表的模板。 |
@@ -140,6 +170,8 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 CONTRIBUTING.md
 ├── 提交和 PR 规则
 ├── VERSIONING.md
+├── docs/adr.md
+│   └── docs/adr/ 下的独立决策记录
 ├── docs/cpp-api-design-guidelines.md
 │   └── 通用公共 C++ API 规则
 ├── docs/cpp-coding-guidelines.md

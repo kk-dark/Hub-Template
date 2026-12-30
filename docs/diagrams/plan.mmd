@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction LR
+    state "等待决策" as Wait
+    [*] --> 需求
+    需求 --> 方案: Issue 与验收明确
+    需求 --> Wait: 缺少输入
+    方案 --> 需求: 范围冲突
+    方案 --> 研究: 缺事实
+    研究 --> 方案: 证据可用
+    研究 --> Wait: 缺可靠依据
+    方案 --> ADR: 重大取舍
+    ADR --> 方案: 评审结论或试验授权
+    ADR --> Wait: 待评审
+    Wait --> 需求: 补齐需求
+    Wait --> 研究: 获得来源
+    Wait --> ADR: 获得决定
+    方案 --> 实现: 条件满足
+    classDef pause fill:#fef3c7,stroke:#92400e,color:#451a03
+    class Wait pause
