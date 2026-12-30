@@ -26,7 +26,9 @@
 │   │   ├── Bug提交.md
 │   │   ├── 功能建议.md
 │   │   ├── 维护任务.md
-│   │   └── 文档更新.md
+│   │   ├── 文档更新.md
+│   │   ├── 技术调研.md
+│   │   └── 架构设计.md
 │   ├── workflows/
 │   │   ├── agent-workflow.yml
 │   │   ├── commitlint.yml
@@ -73,6 +75,7 @@
 ├── CONTRIBUTING.md
 ├── tools/
 │   ├── check_agents.py
+│   ├── check_issue.py
 │   └── check_pr.py
 ├── src/
 │   ├── app/
@@ -82,6 +85,7 @@
 │   └── infrastructure/
 ├── test/
 │   ├── tools/
+│   │   ├── test_check_issue.py
 │   │   └── test_check_pr.py
 │   ├── unit/
 │   ├── component/
@@ -105,6 +109,7 @@
 | `README.md` | 项目简介、使用说明和快速入口。 |
 | `AGENTS.md` | Agent 共用的任务边界、ADR、验证和授权约束。 |
 | `tools/check_agents.py` | 用 Python 标准库离线检查角色、ADR、文档链接和状态机。 |
+| `tools/check_issue.py` | 在 Agent 建单前离线校验标题，返回类型、范围、默认分支前缀和建议标签。 |
 | `tools/check_pr.py` | 通过 `gh` 只读检查 PR 标签、版本、自审、CI 和讨论状态。 |
 | `CONTRIBUTING.md` | Issue、Commit、PR 和编码规范的入口说明。 |
 | `VERSIONING.md` | 版本号和发布版本的管理规则。 |
@@ -116,10 +121,10 @@
 | 路径 | 用途 |
 | --- | --- |
 | `.github/pull_request_template.md` | 创建 PR 时使用的默认正文模板。 |
-| `.github/ISSUE_TEMPLATE/` | Issue 模板，按缺陷、功能建议、维护任务和文档更新分类。 |
+| `.github/ISSUE_TEMPLATE/` | 缺陷、功能建议、维护任务、文档更新、技术调研和架构设计的 Issue 模板。 |
 | `.github/workflows/` | GitHub Actions 工作流，包括 Agent 配置检查、C/C++ Linter、Commit/PR 标题检查、git-cliff 发布说明和 Doxygen Pages 发布。 |
 
-Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献指南](../CONTRIBUTING.md)。
+Issue 模板提供标题前缀和正文提示，类型与分支的对应关系见[贡献指南](../CONTRIBUTING.md#提交-issue)。
 
 ## `.codex/`
 
@@ -163,6 +168,7 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 
 | 目录 | 用途 |
 | --- | --- |
+| `test/tools/test_check_issue.py` | 离线验证 Issue 标题、类型映射、模板默认值和命令行返回结果。 |
 | `test/tools/test_check_pr.py` | 用模拟的 GitHub 响应离线验证 PR 合并条件。 |
 | `test/unit/` | 测试单个实体、函数或服务。 |
 | `test/component/` | 测试多个模块协作时的行为。 |

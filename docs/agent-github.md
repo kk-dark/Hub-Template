@@ -4,7 +4,7 @@
 
 以下 PowerShell 命令按阶段选用，每步成功后再继续。示例按同仓库工作分支编写。若使用 fork，分别核对推送仓库、PR 目标仓库和来源分支。
 
-## 确认任务和提交范围
+## 确认目标仓库
 
 ```powershell
 gh auth status
@@ -14,7 +14,7 @@ $repo
 # 核对登录身份、origin 和目标仓库，防止向模板源仓库误发请求。
 ```
 
-从模板创建新仓库时，管理员在 GitHub 的 **Settings → General → Pull Requests** 启用 **Allow squash merging** 和 **Automatically delete head branches**，在 **Labels** 中创建 `人工审核`。核对 `main` 的保护规则。若要求额外批准，Agent 必须遵守，不能绕过。
+从模板创建新仓库时，管理员在 GitHub 的 **Settings → General → Pull Requests** 启用 **Allow squash merging** 和 **Automatically delete head branches**，在 **Labels** 中创建 `人工审核`。以下设置在首次处理 PR 前核对，创建 Issue 无需等待这些设置。核对 `main` 的保护规则。若要求额外批准，Agent 必须遵守，不能绕过。
 
 ```powershell
 gh repo view $repo --json deleteBranchOnMerge,squashMergeAllowed
@@ -22,9 +22,57 @@ gh api "repos/$repo/labels/人工审核" --jq .name
 # 首次使用时确认两个开关均为 true 且标签可用，避免沿用源仓库的设置假设。
 ```
 
-先按编号 `$issue` 用 `gh issue view $issue --repo $repo` 核实目标和验收条件。缺少 Issue 时按 [Issue 模板](../.github/ISSUE_TEMPLATE/) 用 `gh issue create --repo $repo` 建立。按[分支规范](branching-guidelines.md)从最新 `main` 创建工作分支，一个 Issue、分支和 PR 只处理一个目标。
+## 关联或新建 Issue
 
-范围外缺陷用 [Bug 模板](../.github/ISSUE_TEMPLATE/Bug提交.md)另建 `[Bug]` Issue，记录复现条件、影响、相关文件和阻塞关系，另开分支修复。
+已有编号时，用 `gh issue view $issue --repo $repo` 核对目标、范围和验收条件。沿用人工或历史标题，跳过新建步骤。缺少编号时，选取现象或目标中的关键词作为 `$keyword`，先查重。
+
+```powershell
+$env:GH_PROMPT_DISABLED = '1'
+foreach ($state in 'open', 'closed') {
+    $matchesJson = gh issue list --repo $repo --state $state --limit 100 --search "$keyword in:title,body" --json number,title,state,url
+    if ($LASTEXITCODE -ne 0 -or !$matchesJson) { throw '查重失败，请先核对远端' }
+    $candidates = @($matchesJson | ConvertFrom-Json)
+    $candidates
+    if ($candidates.Count -ge 100) { throw '结果可能被截断，请细化关键词后再查' }
+}
+# 先查开放任务，再查已关闭的记录，避免历史结果挤掉仍在处理的任务。
+```
+
+找到同一目标的开放 Issue 时核对正文并复用。已关闭的问题再次出现时，在新任务中引用旧记录。确认需要新建后，按[标题规范](../CONTRIBUTING.md#提交-issue)准备 `$issueTitle`，按[模板](../.github/ISSUE_TEMPLATE/)将填好的正文保存到 `$issueBodyFile`，不含模板头和提示注释。
+
+```powershell
+$task = python -X utf8 -I tools/check_issue.py $issueTitle | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$task.type) { throw '请修正 Issue 标题并重新校验' }
+# 在写入 GitHub 前检查标题，读取任务类型、范围、默认分支前缀和建议标签。
+
+$labelArgs = @()
+if ($task.label) {
+    $labels = @(gh api --paginate "repos/$repo/labels?per_page=100" --jq '.[].name')
+    if ($LASTEXITCODE -eq 0 -and $labels -contains $task.label) {
+        $labelArgs = @('--label', $task.label)
+    }
+}
+# 只传目标仓库已有的分类标签，缺少标签或无法列出时省略，保证新仓库也能建单。
+
+$issueRef = gh issue create --repo $repo --title $issueTitle --body-file $issueBodyFile @labelArgs
+if ($LASTEXITCODE -ne 0 -or !$issueRef) { throw '创建结果不明，重试前先查重' }
+# 直接提交已校验的标题和正文，保留返回的 URL 供核对。
+
+$record = gh issue view $issueRef --repo $repo --json number,url,title,state,body,labels | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$record.number -or $record.url -ne $issueRef -or
+    $record.state -ne 'OPEN' -or $record.title -cne $issueTitle -or !$record.body) {
+    throw '无法确认新建的 Issue，请核对远端'
+}
+$issue = $record.number
+$record
+# 核对实际编号、标题、正文、标签和验收条件，后续分支与 PR 沿用此编号。
+```
+
+范围外缺陷按 [Bug 模板](../.github/ISSUE_TEMPLATE/Bug提交.md)另建 `bug(scope): 现象`，记录复现条件、影响、相关文件和阻塞关系，另开分支修复。
+
+## 分支与提交范围
+
+按[分支规范](branching-guidelines.md)从最新 `main` 创建工作分支。新建 Issue 时可参考 `$task.branch` 返回的默认前缀，沿用已有 Issue 或前缀为空时按交付物选择。一个 Issue、分支和 PR 只处理一个目标。
 
 每次只暂存一个逻辑变更，运行适用检查并记录命令与结果。
 

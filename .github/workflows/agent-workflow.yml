@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.codex/**'
+      - '.github/ISSUE_TEMPLATE/**'
       - '.github/workflows/agent-workflow.yml'
       - 'tools/check_*.py'
       - 'test/tools/**'
@@ -29,5 +30,5 @@ jobs:
           persist-credentials: false
       - name: 检查仓库中的协作配置
         run: python3 -I tools/check_agents.py
-      - name: 离线验证 PR 合并条件
+      - name: 离线验证 Issue 标题、模板和 PR 合并条件
         run: python3 -I -m unittest discover -s test/tools -v

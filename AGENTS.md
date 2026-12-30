@@ -2,7 +2,7 @@
 
 ## 任务入口与协作
 
-- 修改代码、文档、配置或构建前必须关联 GitHub Issue。缺少 Issue 时，协调者先按 `.github/ISSUE_TEMPLATE/` 建立可验收的任务。只读调查可直接开始。
+- 修改代码、文档、配置或构建前必须关联 GitHub Issue。只读调查可直接开始。新建 Issue 时，协调者按[建单步骤](docs/agent-github.md#关联或新建-issue)查重，用 `tools/check_issue.py` 校验[标题](CONTRIBUTING.md#提交-issue)，通过后用 `gh` 提交并核实。已有 Issue 以正文和验收条件为准。
 - 一个 Issue、工作分支和 Pull Request 只处理一个目标。新任务从最新 `main` 按[分支规范](docs/branching-guidelines.md)建分支，续做时核对并沿用对应分支。
 - 主 Agent 负责范围、决策、汇总和 GitHub 操作。需要并行探索、隔离实现或独立验证与审查时，按[多 Agent 工作流](docs/agent-workflow.md)调用 `.codex/agents/` 中的角色。简单任务可单路完成。
 - 默认向新上下文只发任务卡。每个文件同时只有一个写入者，汇合后统一验证。子 Agent 不再分派，不暂存、提交、切换分支或改变远端状态。
