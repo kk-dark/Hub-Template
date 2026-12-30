@@ -1,8 +1,8 @@
 # 目录结构
 
-本文说明仓库当前的目录和文件职责。新增文件时，应放入与其用途对应的目录，并同步更新本文的目录树和说明。
+本文说明仓库当前的目录和文件职责。新增文件时，应放入与其用途对应的目录，按文末的放置规则更新本文。
 
-当前仓库以项目规范和协作配置为主，源码和测试目录尚未展开。正式开发时，运行时代码放在 `src/`，测试代码放在与 `src/` 同级的 `test/`，测试目录按源码模块组织。
+当前仓库以项目规范、协作配置和配套工具为主。正式开发时，运行时代码放在 `src/`，测试代码放在与 `src/` 同级的 `test/`，测试目录按源码模块组织。
 
 下方目录树包含后续开发预留的目录，实际不存在的目录应在对应功能开始开发时创建。
 
@@ -45,8 +45,7 @@
 ├── docs/
 │   ├── adr.md
 │   ├── adr/
-│   │   ├── 0001-introduce-adr-guidelines.md
-│   │   └── 0002-codex-multiagent.md
+│   │   └── NNNN-kebab-case-title.md
 │   ├── agent-github.md
 │   ├── agent-workflow.md
 │   ├── architecture.md
@@ -73,7 +72,8 @@
 │   └── technology-stack.md
 ├── CONTRIBUTING.md
 ├── tools/
-│   └── check_agents.py
+│   ├── check_agents.py
+│   └── check_pr.py
 ├── src/
 │   ├── app/
 │   ├── ui/
@@ -81,6 +81,8 @@
 │   ├── domain/
 │   └── infrastructure/
 ├── test/
+│   ├── tools/
+│   │   └── test_check_pr.py
 │   ├── unit/
 │   ├── component/
 │   └── integration/
@@ -103,6 +105,7 @@
 | `README.md` | 项目简介、使用说明和快速入口。 |
 | `AGENTS.md` | Agent 共用的任务边界、ADR、验证和授权约束。 |
 | `tools/check_agents.py` | 用 Python 标准库离线检查角色、ADR、文档链接和状态机。 |
+| `tools/check_pr.py` | 通过 `gh` 只读检查 PR 标签、版本、自审、CI 和讨论状态。 |
 | `CONTRIBUTING.md` | Issue、Commit、PR 和编码规范的入口说明。 |
 | `VERSIONING.md` | 版本号和发布版本的管理规则。 |
 
@@ -129,7 +132,7 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 | 文件 | 用途 |
 | --- | --- |
 | `adr.md` | ADR 适用范围、命名、状态、模板和提交规范。 |
-| `adr/` | 独立的决策记录，包括 [ADR-0001](adr/0001-introduce-adr-guidelines.md) 与 [ADR-0002](adr/0002-codex-multiagent.md)。 |
+| `adr/` | 按文件独立保存项目的架构决策记录。 |
 | `agent-github.md` | 协调者管理 Issue、分支、提交、PR 和合并的操作手册。 |
 | `agent-workflow.md` | Codex 多 Agent 角色、上下文分层、交接和状态迁移。 |
 | `diagrams/` | 规划、实现和交付阶段的 Mermaid 源文件，与工作流中的代码块同步。 |
@@ -160,6 +163,7 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 
 | 目录 | 用途 |
 | --- | --- |
+| `test/tools/test_check_pr.py` | 用模拟的 GitHub 响应离线验证 PR 合并条件。 |
 | `test/unit/` | 测试单个实体、函数或服务。 |
 | `test/component/` | 测试多个模块协作时的行为。 |
 | `test/integration/` | 测试外部依赖、完整流程或真实组件集成。 |
@@ -189,4 +193,4 @@ CONTRIBUTING.md
 - 新增规范、参考资料和较长的使用说明放入 `docs/`。
 - 根目录只保留项目入口文档和仓库级管理文件。
 - 运行时代码放入 `src/`，正式测试代码放入与其同级的 `test/`。
-- 新增目录或文件后，必须更新本文的目录树和文件说明。
+- 新增目录或文件后，必须更新本文的目录树和文件说明。`docs/adr/` 下的记录统一用命名格式表示，无需逐项登记。

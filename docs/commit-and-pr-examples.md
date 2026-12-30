@@ -1,5 +1,7 @@
 # Commit 与 PR 案例
 
+使用示例时，将 `<议题编号>` 替换为本仓库的 Issue 编号，将 `<hash>` 替换为被撤销提交的 SHA。
+
 ## 扩展提交类型
 
 除 `fix` 和 `feat` 外，也可以使用以下提交类型：
@@ -71,23 +73,17 @@ Remove timeouts which were used to mitigate the racing issue but are
 obsolete now.
 
 Reviewed-by: Z
-Refs: #123
+Refs: #<议题编号>
 ```
 
 ### Revert
 
-如果提交用于撤销之前的提交，应以 `revert: ` 开头，后面接被撤销提交的标题。正文应写明：
-
-```text
-This reverts commit <hash>.
-```
-
-例如：
+撤销提交时，标题以 `revert: ` 开头，后面接被撤销提交的标题。正文写明被撤销提交的 SHA。
 
 ```text
 revert: feat(export): 支持按日期导出订单
 
-This reverts commit 4f8c2a1.
+This reverts commit <hash>.
 ```
 
 ## PR 示例
@@ -98,7 +94,7 @@ This reverts commit 4f8c2a1.
 
 > 补充日期导出的参数说明，供相关讨论参考。
 >
-> #456
+> `#<议题编号>`
 
 ### 完整解决 Issue
 
@@ -106,7 +102,7 @@ This reverts commit 4f8c2a1.
 
 > 修复日期范围查询未包含截止日的问题。已补充截止日与跨月场景测试。
 >
-> Fixes #456
+> `Fixes #<议题编号>`
 
 ## 多条 Commit 汇总为一个 PR
 
@@ -132,7 +128,7 @@ PR 正文可以这样写：
 之前只能导出全部订单，现在可以指定起止日期，首尾两天都包含在内。
 
 ## 关联议题
-Fixes #123
+Fixes #<议题编号>
 ```
 
 实现、测试和文档可以分别提交。PR 标题应概括最终合并后的整体结果。

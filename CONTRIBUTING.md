@@ -61,18 +61,11 @@ BREAKING CHANGE: 导出请求现在返回任务 ID。
 
 PR 标题概括整组改动的最终结果，类型按主要目的确定，并由 commitlint 工作流自动检查。一个 PR 解决一个问题。较大功能、公共接口或数据结构变更、新增重要依赖，请先通过 Issue 确认范围。
 
-PR 正文应说明变更动机、最终行为和验证结果。仅引用 Issue 时填写编号，完整解决 Issue 时使用 `Fixes #123`。PR 合并到默认分支后，GitHub 会自动关闭对应 Issue。
+按 [PR 模板](.github/pull_request_template.md)说明变更动机、最终行为和验证结果。仅引用 Issue 时填写 `#<议题编号>`。完整解决时使用 `Fixes #<议题编号>` 或 `Closes #<议题编号>`，PR 合并到默认分支后，GitHub 会自动关闭对应 Issue。
 
-PR 正文模板：
+Agent 解决 Issue 时默认按[操作手册](docs/agent-github.md)用 `gh` 直接提交或复用 PR，核实远端后继续自审和合并。用户明确限定交付范围时按其要求执行。自审最新提交只能选择 **Comment**，不得选择 **Approve**。CI 通过、无阻塞讨论、满足仓库保护规则且 PR 没有 `人工审核` 标签时，直接使用 **Squash and merge** 合并。
 
-```markdown
-## 变更简述
-
-## 关联议题
-Closes #
-```
-
-PR 默认由至少一名具备权限的维护者独立完成人工审核，并使用 **Squash and merge** 合并。
+只有人可以手动添加或移除 GitHub PR 标签 `人工审核`。带此标签时，Agent 不合并、不启用自动合并、不加入合并队列，也不移除标签。等待人工合并，或在人工移除标签后重新核对最新提交和全部合并条件。
 
 ## 版本号规范
 
@@ -84,7 +77,7 @@ PR 默认由至少一名具备权限的维护者独立完成人工审核，并�
 
 ## 架构决策记录
 
-重大架构变更、公共 API/ABI、协议、数据格式和关键技术取舍必须先按 [ADR 规范](docs/adr.md) 在 [docs/adr/](docs/adr/) 新建独立的 `Proposed` 记录。实施中遇到新的架构级选择时，先补充提案。按评审结果更新状态，关联 Issue 和 PR，并在 PR 正文列出状态变化与验证结果。
+重大架构变更、公共 API/ABI、协议、数据格式和关键技术取舍必须先按 [ADR 规范](docs/adr.md) 在 `docs/adr/` 新建独立的 `Proposed` 记录。实施中遇到新的架构级选择时，先补充提案。按评审结果更新状态，关联 Issue 和 PR，并在 PR 正文列出状态变化与验证结果。
 
 ## 编码规范
 
@@ -93,13 +86,14 @@ PR 默认由至少一名具备权限的维护者独立完成人工审核，并�
 ```powershell
 nvm on
 nvm use 22
+# 启用 Node.js 22，统一提交检查的运行环境。
 npm ci
+# 按锁文件安装依赖并启用提交钩子，确保本地检查使用仓库指定的版本。
 npm run lint:commit
+# 检查最近一次提交，尽早发现提交信息格式问题。
 ```
 
-如果删除过 `node_modules`，或者首次克隆仓库，必须先运行 `npm ci`。VS Code、命令行和其他 Git 客户端都会调用同一个 `.husky/commit-msg` Hook，不需要在编辑器中单独配置。当前 Hook 使用 `npx --no`，缺少本地依赖时不会联网安装。
-
-`npm ci` 会执行 `prepare` 脚本并安装 Husky。之后每次运行 `git commit` 时，`.husky/commit-msg` 会自动调用 commitlint 检查提交信息。提交信息不符合规则时，提交会被拒绝。
+首次克隆或删除 `node_modules` 后先运行 `npm ci`。`@commitlint/cli` 检查提交信息，`@commitlint/config-conventional` 提供校验规则，`husky` 通过 `prepare` 脚本启用 Git 钩子。VS Code、命令行和其他 Git 客户端共用 `.husky/commit-msg`，无需单独配置。钩子使用 `npx --no`，缺少本地依赖时不会联网安装，提交信息不符合规则时会拒绝提交。
 
 完整的 Commit 和 PR 案例见 [Commit 与 PR 案例](docs/commit-and-pr-examples.md)。
 

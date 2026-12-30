@@ -15,7 +15,6 @@
 - [分支规范](docs/branching-guidelines.md)
   分支创建、命名、Pull Request 合并和分支删除规则。
 - [架构决策记录规范](docs/adr.md)
-  规范和模板集中维护，具体决策保存在 [docs/adr/](docs/adr/)。本次协作方案见 [ADR-0002](docs/adr/0002-codex-multiagent.md)。
 - [目录结构](docs/module-structure.md)
   仓库目录和文件职责说明。
 

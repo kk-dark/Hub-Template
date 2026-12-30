@@ -23,7 +23,7 @@ def check_roles():
     agents = tomllib.loads(read(CODEX / "config.toml"))["agents"]
     require(agents.get("enabled") is True, "项目未启用子 Agent")
     limit = agents.get("max_concurrent_threads_per_session")
-    require(type(limit) is int and limit == 3, "并发数与 ADR-0002 不符")
+    require(type(limit) is int and limit == 3, "每个会话的并发上限应为 3")
     roles = {p.stem for p in (CODEX / "agents").glob("*.toml")}
     registered = {k for k, v in agents.items() if isinstance(v, dict)}
     required = {"implementer", "verifier", "reviewer", "researcher"}
@@ -43,7 +43,6 @@ def check_roles():
 
 
 def check_decisions():
-    index = read(DOCS / "module-structure.md")
     decisions = sorted((DOCS / "adr").glob("*.md"))
     numbers = set()
     for path in decisions:
@@ -52,17 +51,12 @@ def check_decisions():
         require(number not in numbers and number != "0000", f"ADR 编号重复或无效 {number}")
         numbers.add(number)
 
-    require({"0001", "0002"} <= numbers, "缺少 ADR-0001 或 ADR-0002")
-    for path in decisions:
-        number = path.name[:4]
         text = read(path)
         require(text.startswith(f"# ADR-{number} "), f"ADR 标题与编号不一致 {path.name}")
-        require(path.name in index, f"目录说明缺少 {path.name}")
         statuses = re.findall(r"^- 状态：(.+)$", text, re.M)
         valid = {"Proposed", "Accepted", "Rejected", "Superseded"}
         require(len(statuses) == 1 and statuses[0] in valid, f"ADR 状态无效 {path.name}")
-        if number != "0001":  # 引入规范的原始提案早于 Issue 关联要求。
-            require(re.search(r"^- 关联 Issue：.*#[1-9]\d*", text, re.M), f"{path.name} 缺少 Issue")
+        require(re.search(r"^- 关联 Issue：.*#[1-9]\d*", text, re.M), f"{path.name} 缺少 Issue")
         require(re.search(r"^- 关联 PR：.+", text, re.M), f"{path.name} 缺少 PR 或待关联标记")
         for section in ("背景与问题", "决策", "候选方案", "影响", "验证与迁移"):
             require(f"\n## {section}\n" in text, f"{path.name} 缺少 {section}")
@@ -114,9 +108,11 @@ def check_transitions():
         ("等待决策", "研究"), ("汇合", "验证"), ("验证", "实现"), ("验证", "审查"),
         ("审查", "验证"), ("审查", "方案"), ("审查", "实现"), ("审查", "交付"),
         ("交付", "结束"), ("交付", "PR"), ("PR", "汇合"), ("PR", "验证"), ("PR", "实现"),
+        ("PR", "人工审核"), ("人工审核", "PR"), ("人工审核", "合并核验"),
+        ("PR", "合并核验"), ("合并核验", "结束"),
     }
     require(critical <= edges, f"关键转移缺失 {sorted(critical - edges)}")
-    require({s for s, t in edges if t == "结束"} == {"交付", "PR"}, "存在未授权的结束路径")
+    require({s for s, t in edges if t == "结束"} == {"交付", "PR", "合并核验"}, "存在未授权的结束路径")
     print(f"PASS  {len(graphs)} 张图，{len(edges)} 条状态转移与交接表一致（不含起点）")
 
 
