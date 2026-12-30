@@ -16,11 +16,21 @@
 3. 使用符合 [Commitlint 规范](../CONTRIBUTING.md#commit-和-pr-规范)的提交信息。
 4. 在本地完成适用的格式检查、静态分析和测试。
 5. 推送工作分支并创建 Pull Request，目标分支为 `main`。
-6. 根据审核意见修改并推送到同一工作分支。
-7. 审核通过且必要检查通过后，默认使用 **Squash and merge** 合并。
-8. 合并完成后删除远程工作分支和本地对应分支。
+6. 根据评审意见修改并推送到同一工作分支，对最新提交重新验证和自审。
+7. 满足下文的合并条件后，按授权使用 **Squash and merge** 合并。
+8. 核验合并结果和远程分支删除情况，再按授权清理本地工作分支。
 
 一个分支只处理一个相互关联的问题。发现范围明显扩大时，应拆分为多个 Issue、分支和 Pull Request。
+
+```powershell
+git switch main
+git pull --ff-only origin main
+# 在干净的工作区快进同步主分支，确保新任务基于最新版本。
+git switch -c docs/branching-guidelines
+# 同步成功后按任务类型创建工作分支，避免直接修改 main。
+```
+
+完成提交与本地验证后，按 [GitHub 操作手册](agent-github.md)推送分支并核对远端 SHA。
 
 ## 分支命名
 
@@ -58,13 +68,11 @@
 
 ## Pull Request 与合并
 
-- Pull Request 的目标分支固定为 `main`。
-- Pull Request 标题遵循 Commitlint 规范，并概括合并后整组改动的主要结果。
-- Pull Request 正文使用仓库模板，说明变更简述，并在完整解决议题时使用 `Fixes #123`。
-- Pull Request 必须通过自动检查和人工审核后才能合并。
-- Pull Request 的默认合并方式为 **Squash and merge**，将一个 Pull Request 压缩为一个最终提交。
-- Squash 后的最终提交标题必须准确概括整个 Pull Request，并符合 Commitlint 规范。
-- 未解决的讨论、失败的检查或未完成的验证不得通过合并。
+PR 目标分支为 `main`。PR 和 Squash 提交的标题均须符合 Commitlint 规范并概括整组改动。正文使用[仓库模板](../.github/pull_request_template.md)，完整解决议题时使用 `Fixes #<议题编号>`。
+
+Agent 须对最新提交进行自审，只能选择 **Comment**，不得选择 **Approve**。合并前复核最新提交 SHA 和 GitHub PR 标签。验证完成、必要 CI 全部通过、无阻塞讨论、满足分支保护规则且没有 `人工审核` 标签时，Agent 可在授权范围内直接 **Squash and merge**。
+
+只有人可以手动添加或移除 `人工审核` 标签。带此标签时，Agent 不合并、不启用自动合并、不加入合并队列，也不移除标签。等待人工合并，或在人工移除标签后重新检查全部合并条件。
 
 ## 同步主分支
 
@@ -72,30 +80,11 @@ Pull Request 生命周期较长时，应及时将 `main` 的最新变更同步�
 
 ## 分支删除
 
-- Pull Request 合并后，应删除远程工作分支。
-- 远程分支删除后，应删除本地对应分支。
-- 未合并分支只有在确认不再需要时才删除。
-- 删除前应确认分支上的改动已经合并、迁移或明确放弃。
-- 不删除 `main` 和其他受保护分支。
+同仓库 PR 合并后，由 GitHub 的 **Automatically delete head branches** 自动删除远程工作分支。用模板创建新仓库时，须在新仓库单独核实该设置已启用、`人工审核` 标签已创建。具体核验步骤见 [GitHub 操作手册](agent-github.md)。
 
-常用命令如下：
-
-```powershell
-# 创建工作分支
-git switch main
-git pull --ff-only origin main
-git switch -c docs/branching-guidelines
-
-# 推送工作分支并设置上游
-git push -u origin docs/branching-guidelines
-
-# 删除已合并的本地分支
-git switch main
-git branch -d docs/branching-guidelines
-
-# 删除已合并的远程分支
-git push origin --delete docs/branching-guidelines
-```
+1. 确认 PR 状态为 `MERGED`，合并时的源分支 SHA 与已验证的提交一致，且合并提交 SHA 已进入 `main`。
+2. 确认远程工作分支已删除。若仍存在或查询失败，保留分支并报告原因。不得删除 `main`、其他受保护分支、未合并分支或合并后有新提交的分支。
+3. 获得清理授权后，确认工作区干净、本地工作分支仍指向合并时的源分支 SHA。切回 `main` 并快进同步，再用 `git branch -d` 删除本地工作分支。Squash 会生成新提交，`-d` 可能拒绝删除。此时保留分支并复核，禁止直接改用 `-D`。
 
 ## 最小检查清单
 
@@ -104,6 +93,6 @@ git push origin --delete docs/branching-guidelines
 - [ ] 分支前缀与改动类型一致。
 - [ ] Commit 和 PR 标题符合 Commitlint 规范。
 - [ ] 已完成适用的本地检查和测试。
-- [ ] Pull Request 已通过审核和自动检查。
-- [ ] 使用 Squash and merge 合并。
-- [ ] 合并后已删除工作分支。
+- [ ] 最新提交已有自审 Comment，必要 CI 通过，无阻塞讨论。
+- [ ] 已复核 `人工审核` 标签、授权和保护规则，按规定完成 Squash 合并。
+- [ ] 已核实 `MERGED`、源分支与合并提交的 SHA、远程分支删除情况，并记录本地清理结果。

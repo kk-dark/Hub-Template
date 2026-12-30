@@ -28,8 +28,8 @@
 协调者默认用独立上下文启动子任务。在支持相应参数的环境中，选择角色 `agent_type`，指定 `fork_turns="none"`，把必要信息写入任务卡。若客户端会继承对话，改用新会话传卡，或明确说明上下文仍共享。不要把密钥、整段会话、完整日志或已否决的探索过程塞进卡片。
 
 ```text
-目标与验收    #28，复核“作者只能 Comment”在重构后是否保留
-角色与范围    reviewer，只读，仅核对自审规则
+目标与验收    复核带有“人工审核”标签的 PR 是否会暂停 Agent 合并
+角色与范围    reviewer，只读，仅核对标签与合并条件
 事实与指针    基线 main:AGENTS.md，候选 docs/agent-github.md
 验证与缺口    已核对相对链接。未执行远端 PR 操作
 交付与去向    给协调者返回文件行号和阻塞项，缺证据时退回验证
@@ -46,7 +46,7 @@
 
 ### 1. 明确目标和取舍
 
-遇到重大取舍，协调者按 [ADR 规范](adr.md) 核对基线、当前分支和已知并行提案，统一分配编号，在 `docs/adr/` 新建独立记录并登记到[目录说明](module-structure.md)。其他角色只接收相关决策链接与约束。跨分支编号冲突交协调者处理，保留已登记记录。`Proposed` 期间可按授权做隔离试验，正式采用需评审通过。拒绝后带理由重选方案，替代旧决定时关联新旧记录。
+遇到重大取舍，协调者按 [ADR 规范](adr.md) 核对基线、当前分支和已知并行提案，统一分配编号，在 `docs/adr/` 新建独立记录。其他角色只接收相关决策链接与约束。跨分支编号冲突交协调者处理，保留已有记录。`Proposed` 期间可按授权做隔离试验，正式采用需评审通过。拒绝后带理由重选方案，替代旧决定时关联新旧记录。
 
 ```mermaid
 stateDiagram-v2
@@ -99,18 +99,27 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     state "等待远端" as Wait
+    state "人工审核" as Manual
     交付 --> [*]: 仅交付本地或测试分支
     交付 --> PR: 已授权创建或更新
     交付 --> Wait: 推送受阻
     PR --> 验证: CI 失败
     PR --> 实现: 评审要求改动
     PR --> 汇合: 出现新差异
-    PR --> Wait: 等待权限或审核
+    PR --> Wait: 缺权限或 CI 未完成
+    PR --> Manual: 人添加标签
+    Manual --> PR: 人移除标签
+    Manual --> 合并核验: 人已合并
+    PR --> 合并核验: 无审核标签且自审和 CI 通过
+    合并核验 --> Wait: 核验或清理受阻
     Wait --> 交付: 推送恢复
     Wait --> PR: 重新核对 PR
-    PR --> [*]: 已达约定范围
+    Wait --> 合并核验: 恢复核验
+    PR --> [*]: 仅交付 PR
+    合并核验 --> [*]: 已核对合并记录和分支
     classDef pause fill:#fef3c7,stroke:#92400e,color:#451a03
     class Wait pause
+    class Manual pause
 ```
 
 ### 节点交接表
@@ -128,10 +137,12 @@ stateDiagram-v2
 | 等待环境 | 失败命令、环境、恢复条件 | 依赖恢复 → 实现，验证环境恢复 → 验证 | 未恢复则保留失败证据 |
 | 审查 | 同一版差异、验收条件与验证证据 | 无阻塞结论和剩余风险 → 交付 | 证据不足 → 验证，需改动 → 实现，需重新决策 → 方案 |
 | 交付 | 审查结论、分支、Issue、用户授权 | 仅本地或测试分支的结果 → 结束，已授权的 PR 创建或更新 → PR | 推送受阻 → 等待远端 |
-| PR | 已核实的分支 SHA、PR 模板或现有 PR | 约定范围内的 PR 链接、检查或合并核验结果 → 结束 | CI 失败 → 验证，评审要求改动 → 实现，新差异 → 汇合，缺权限或审核 → 等待远端 |
-| 等待远端 | 原步骤、SHA、远端状态、负责人 | 推送条件恢复 → 交付，PR 条件恢复 → PR | 保留提交和分支，等待外部变化 |
+| PR | 分支 SHA、自审 Comment、CI、讨论和标签 | 仅交付 PR 链接与检查状态 → 结束，满足合并条件后直接 Squash 合并 → 合并核验 | 有 `人工审核` 标签 → 人工审核，CI 失败 → 验证，需改动 → 实现，新差异 → 汇合，缺权限或 CI 未完成 → 等待远端 |
+| 人工审核 | 带标签的 PR、当前 SHA | 人移除标签后重查 → PR，人已合并 → 合并核验 | 标签仍在且尚未合并时暂停，Agent 不排队、不移除标签 |
+| 合并核验 | PR、源提交 SHA、合并记录和关联 Issue | 确认合并提交进入主分支、Issue 状态及分支清理结果 → 结束 | 无法确认或清理受阻 → 等待远端 |
+| 等待远端 | 原步骤、SHA、远端状态、负责人 | 推送恢复 → 交付，PR 条件恢复 → PR，合并结果可查 → 合并核验 | 保留提交和分支，等待外部变化 |
 
-交付时有 PR 授权才走 PR 路径。范围只到创建 PR 时，交付链接和当时的检查状态即可。后续授权继续时，从交付节点核对版本，有新改动则重新汇合。若已有 PR，更新原分支和原 PR。申请合并前按 [GitHub 操作手册](agent-github.md)复核 CI、人工审核、讨论和授权。
+按授权范围交付。已有 PR 时更新原分支和原 PR。在合并范围内，协调者按 [GitHub 操作手册](agent-github.md)核对最新提交。自审和必要 CI 通过、讨论已解决、满足分支保护且无 `人工审核` 标签时，直接 Squash 合并并核实远端工作分支已自动删除。只有人可以手动添加或移除此标签。合并后发现的问题另提 Issue。
 
 ## 模型、权限与运行方式
 
@@ -145,15 +156,17 @@ stateDiagram-v2
 
 ```powershell
 python -X utf8 tools/check_agents.py
+python -X utf8 -I -m unittest discover -s test/tools -v
+# 离线检查角色、ADR、链接、状态迁移和 PR 合并条件，在提交前发现规则不一致。
 git diff --check
 git diff --cached --check
-# 检查角色、链接和状态迁移，再核对工作区与暂存区的空白错误，提交前发现配置漂移。
+# 检查工作区与暂存区，避免提交空白错误。
 ```
 
 要验证实际委派，在已登录、已信任本仓库的 Codex CLI 使用下列只读示例。它会调用模型，使用当前账户额度。检查输出中的 `spawn_agent` 和等待事件，并核实各角色返回的证据。只看到主会话的回答不足以证明角色调用成功。
 
 ```powershell
-codex exec --sandbox read-only --web-search disabled --json '使用 agent_type 注册角色，fork_turns=none。先并行启动 researcher 查 CONTRIBUTING.md 的人工审核规则、implementer 只读定位分支命名示例。等两者返回后让 verifier 运行 python -X utf8 tools/check_agents.py 和 git diff --check HEAD，再把三份证据交给独立 reviewer 核对。只回传证据和缺口。禁止编辑、外部查询、远端操作及模拟角色。角色不可用时明确报错。'
+codex exec --sandbox read-only --web-search disabled --json '使用 agent_type 注册角色，fork_turns=none。先并行启动 researcher 查 CONTRIBUTING.md 的合并条件、implementer 只读定位分支命名示例。等两者返回后让 verifier 运行 python -X utf8 tools/check_agents.py 和 git diff --check HEAD，再把三份证据交给独立 reviewer 核对。只回传证据和缺口。禁止编辑、外部查询、远端操作及模拟角色。角色不可用时明确报错。'
 # 在受信任的项目中发起一次真实委派，分别观察并行调查、验证和独立审查。
 ```
 

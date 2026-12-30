@@ -11,17 +11,9 @@
     "changelog:unreleased": "git-cliff --unreleased",
     "prepare": "husky"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kk-dark/Hub-Template.git"
-  },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/kk-dark/Hub-Template/issues"
-  },
-  "homepage": "https://github.com/kk-dark/Hub-Template#readme",
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",

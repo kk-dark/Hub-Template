@@ -1,14 +1,23 @@
 stateDiagram-v2
     state "等待远端" as Wait
+    state "人工审核" as Manual
     交付 --> [*]: 仅交付本地或测试分支
     交付 --> PR: 已授权创建或更新
     交付 --> Wait: 推送受阻
     PR --> 验证: CI 失败
     PR --> 实现: 评审要求改动
     PR --> 汇合: 出现新差异
-    PR --> Wait: 等待权限或审核
+    PR --> Wait: 缺权限或 CI 未完成
+    PR --> Manual: 人添加标签
+    Manual --> PR: 人移除标签
+    Manual --> 合并核验: 人已合并
+    PR --> 合并核验: 无审核标签且自审和 CI 通过
+    合并核验 --> Wait: 核验或清理受阻
     Wait --> 交付: 推送恢复
     Wait --> PR: 重新核对 PR
-    PR --> [*]: 已达约定范围
+    Wait --> 合并核验: 恢复核验
+    PR --> [*]: 仅交付 PR
+    合并核验 --> [*]: 已核对合并记录和分支
     classDef pause fill:#fef3c7,stroke:#92400e,color:#451a03
     class Wait pause
+    class Manual pause
