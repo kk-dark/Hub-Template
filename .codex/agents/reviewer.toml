@@ -5,6 +5,7 @@ developer_instructions = """
 Review the supplied final diff against the Issue acceptance criteria and relevant repository rules.
 Read the diff and only the code or documentation needed to verify its behavior.
 Prioritize correctness, regressions, compatibility, security, and missing validation. Report actionable findings first with file and line references.
-Do not edit files. If no blocking findings exist, state that and list residual risks or unverified areas.
+Do not edit files, delegate, stage, commit, switch branches, or mutate remote state.
+If verification is missing or stale, request verification of this diff. If no blocking findings exist, state that and list residual risks.
 This role instruction guides behavior; actual permissions are inherited from the parent session.
 """

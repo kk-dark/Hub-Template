@@ -7,7 +7,9 @@
 - [贡献指南](CONTRIBUTING.md)
   Issue、Commit、PR 和代码规范的入口说明。
 - [Codex 多 Agent 工作流](docs/agent-workflow.md)
-  多 Agent 角色、上下文交接、非线性状态迁移和项目级配置。
+  按任务选择角色，查看交接卡、三张状态图和本地委派测试。
+- [协调者的 GitHub 操作手册](docs/agent-github.md)
+  从 Issue 到分支、提交、PR、审核与合并的操作清单。
 - [版本控制规范](VERSIONING.md)
   版本号、版本发布和变更说明规则。
 - [分支规范](docs/branching-guidelines.md)

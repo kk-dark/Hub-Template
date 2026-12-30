@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction LR
+    state "等待环境" as Wait
+    实现 --> 方案: 接口或依赖改变
+    实现 --> 汇合: 所有切片返回
+    汇合 --> 实现: 冲突或缺交付
+    汇合 --> 验证: 统一差异
+    验证 --> 实现: 代码或配置缺陷
+    验证 --> 审查: 检查通过
+    审查 --> 验证: 缺证据或已过期
+    审查 --> 实现: 需修改
+    审查 --> 方案: 需重新决策
+    审查 --> 交付: 无阻塞
+    实现 --> Wait: 缺依赖
+    验证 --> Wait: 工具或 CI 故障
+    Wait --> 实现: 依赖恢复
+    Wait --> 验证: 环境恢复
+    classDef pause fill:#fef3c7,stroke:#92400e,color:#451a03
+    class Wait pause
