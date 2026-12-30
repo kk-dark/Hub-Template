@@ -1,7 +1,7 @@
 {
   "name": "hub-template",
-  "version": "1.0.0",
-  "description": "本仓库用于维护项目协作规范、版本控制规则和 C++/Qt 开发文档，为贡献者和自动化代理提供统一的工作约定。",
+  "version": "2.0.0",
+  "description": "GitHub 协作规范、按需调用的 Agent 和可选技术栈文档。",
   "directories": {
     "doc": "docs"
   },

@@ -96,7 +96,7 @@ Agent 解决 Issue 时默认按[操作手册](docs/agent-github.md)用 `gh` 直�
 
 ## 分支规范
 
-禁止直接向 `main` 推送。所有修改都应在符合命名规范的工作分支中完成，通过 Pull Request 并使用 Squash and merge 合并。完整流程见 [分支规范](docs/branching-guidelines.md)。
+禁止直接向项目默认分支推送。所有修改都应在符合命名规范的工作分支中完成，通过 Pull Request 并使用 Squash and merge 合并。完整流程见 [分支规范](docs/branching-guidelines.md)。
 
 ## 架构决策记录
 
@@ -108,36 +108,18 @@ Agent 解决 Issue 时默认按[操作手册](docs/agent-github.md)用 `gh` 直�
 
 ```powershell
 nvm on
-nvm use 22
-# 启用 Node.js 22，统一提交检查的运行环境。
+nvm use (Get-Content -Raw .nvmrc).Trim()
+# 切到项目声明的 Node.js 版本，使本地提交检查与 CI 一致。
 npm ci
-# 按锁文件安装依赖并启用提交钩子，确保本地检查使用仓库指定的版本。
+# 按锁文件安装依赖。@commitlint/cli 检查提交信息，@commitlint/config-conventional 提供规则，husky 启用提交钩子。
 npm run lint:commit
 # 检查最近一次提交，尽早发现提交信息格式问题。
 ```
 
-首次克隆或删除 `node_modules` 后先运行 `npm ci`。`@commitlint/cli` 检查提交信息，`@commitlint/config-conventional` 提供校验规则，`husky` 通过 `prepare` 脚本启用 Git 钩子。VS Code、命令行和其他 Git 客户端共用 `.husky/commit-msg`，无需单独配置。钩子使用 `npx --no`，缺少本地依赖时不会联网安装，提交信息不符合规则时会拒绝提交。
+首次克隆或删除 `node_modules` 后先运行 `npm ci`。VS Code、命令行和其他 Git 客户端共用 `.husky/commit-msg`，无需单独配置。钩子使用 `npx --no`，缺少本地依赖时不会联网安装，提交信息不符合规则时会拒绝提交。
 
 完整的 Commit 和 PR 案例见 [Commit 与 PR 案例](docs/commit-and-pr-examples.md)。
 
-提交 C++ 或 Qt 代码前，按 [C/C++ Linter 说明](docs/cpp-linter.md) 完成本地格式检查和 clang-tidy 检查。
+开发前核对[项目技术栈](docs/technology-stack.md)、[项目架构](docs/architecture.md)和[项目补充规则](docs/project/coding-rules.md)。按[项目设置](docs/project/settings.toml)从 `docs/stacks/<已启用模块>/README.md` 选择本次任务涉及的规则。具体命令见[测试入口](docs/testing-guidelines.md)。
 
-C++ 编码规范见 [C++ 编码规范](docs/cpp-coding-guidelines.md)。
-
-公共 C++ 头文件 API 设计见 [C++ API 设计规范](docs/cpp-api-design-guidelines.md)。
-
-Qt 公共 API 设计见 [Qt API 设计规范](docs/qt-api-design-guidelines.md)。
-
-C++ 注释规范见 [C++ 注释规范](docs/cpp-doxygen-introduction.md)。
-
-生成 API 文档见 [Doxygen 文档生成说明](docs/doxygen.md)。
-
-项目分层、依赖方向和模块边界见 [Qt 项目架构规范](docs/architecture.md)。
-
-语言、Qt、CMake 和第三方库基线见 [技术栈规范](docs/technology-stack.md)。
-
-CMake 构建文件编写见 [CMake 编码规范](docs/cmake-guidelines.md)。
-
-Qt 编码规范见 [Qt 编码规范](docs/qt-coding-guidelines.md)。
-
-Qt 注释规范见 [Qt 注释规范](docs/qt-doxygen-guidelines.md)。
+修改规范前按[文档分层与迁移](docs/template.md)核对文件归属。项目选择和技术版本留在项目文件中。启用文档版本管理时，在当前 PR 内按[版本控制规范](VERSIONING.md)递增版本，并在 PR 正文写明目标版本、兼容性和迁移步骤。

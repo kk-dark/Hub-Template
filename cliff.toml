@@ -11,7 +11,8 @@ body = """
 ### {{ group }}
 
 {% for commit in commits %}
-- {{ commit.message | upper_first }}{% if commit.scope %}（{{ commit.scope }}）{% endif %}（{{ commit.id | truncate(length=7, end="") }}）
+- {{ commit.message | upper_first }}{% if commit.scope %}（{{ commit.scope }}）{% endif %}（{{ commit.id | truncate(length=7, end="") }}）{% if commit.breaking_description %}
+  - **迁移说明** {{ commit.breaking_description }}{% endif %}
 {% endfor %}
 {% endfor %}
 """
@@ -21,7 +22,7 @@ trim = true
 conventional_commits = true
 # 历史提交可能早于 commitlint 规则，仍保留并归入“其他”。
 filter_unconventional = false
-tag_pattern = "v[0-9].*"
+tag_pattern = "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
 sort_commits = "oldest"
 
 commit_parsers = [

@@ -1,6 +1,6 @@
 # CMake 编码规范
 
-本文约定 C++/Qt 项目的 CMake 编写方式，基于 [Modern CMake](https://cliutils.gitlab.io/modern-cmake/) 的目标优先原则，并适配本项目的 C++17、Qt 5.15.2 和 CMake 3.25 基线。
+本文基于 [Modern CMake](https://cliutils.gitlab.io/modern-cmake/) 的目标优先原则，可独立用于采用 CMake 的项目。示例使用 CMake 3.25、C++17，部分章节演示 Qt 和 CTest。实际版本与工具以[项目技术栈](../../technology-stack.md)为准，只采用适用的章节。
 
 ## 1. 基本原则
 
@@ -32,7 +32,7 @@ project(HubTemplate
 
 ## 3. C++ 标准
 
-项目必须显式启用 C++17：
+使用 C++ 时，显式声明项目选定的语言标准。下例要求目标至少支持 C++17。
 
 ```cmake
 # 关闭编译器扩展，确保代码使用标准 C++ 语法。
@@ -40,7 +40,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # 创建只携带公共编译设置的接口目标。
 add_library(project_options INTERFACE)
-# 要求使用该目标的代码按 C++17 标准编译。
+# 将 C++17 作为依赖该目标的代码所需的最低标准。
 target_compile_features(project_options INTERFACE cxx_std_17)
 ```
 
@@ -144,7 +144,7 @@ if(BUILD_TESTING)
 endif()
 ```
 
-目录结构与架构边界保持一致：
+目录结构应与项目架构边界保持一致。下表以分层的 Qt 应用为例。
 
 | 目录 | CMake 职责 |
 | --- | --- |
@@ -155,11 +155,11 @@ endif()
 | `src/app/` | 创建目标、组装依赖和启动程序 |
 | `test/` | 单元、组件和集成测试目标 |
 
-`presentation` 只做适配，不在 CMake 或代码中复制 Domain 业务规则。目标之间的依赖方向应与 [架构规范](architecture.md) 一致。
+本例中 `presentation` 只做适配，不在 CMake 或代码中复制 Domain 业务规则。目标之间的依赖方向应与[项目架构](../../architecture.md)一致。
 
 ## 7. Qt 项目
 
-Qt 5.15.2 项目必须显式查找使用的模块：
+使用 Qt 时显式查找目标需要的模块。下面以 Qt 5.15 为例。
 
 ```cmake
 # 查找 Qt 5.15 的核心、GUI 和 Widgets 模块。
@@ -215,7 +215,7 @@ target_link_libraries(domain
 )
 ```
 
-依赖必须记录版本、来源、许可证和引入原因，具体规则见 [技术栈规范](technology-stack.md)。
+依赖必须记录版本、来源、许可证和引入原因，具体规则见[项目技术栈](../../technology-stack.md)。
 
 需要下载构建的依赖使用 `FetchContent` 时，必须固定版本或提交：
 
@@ -305,7 +305,7 @@ install(EXPORT HubTemplateTargets
 
 ## 11. 测试和 CTest
 
-测试目标必须通过 `BUILD_TESTING` 控制，并注册到 CTest：
+采用 CTest 的项目可通过 `BUILD_TESTING` 控制测试目标，并在测试目录中用 `add_test()` 注册测试。
 
 ```cmake
 # 启用 CTest 并提供 BUILD_TESTING 选项。
@@ -319,32 +319,35 @@ if(BUILD_TESTING)
 endif()
 ```
 
-测试目标应链接被测目标和测试框架，不复制生产代码源文件列表。测试目录与 `src/` 同级，具体结构和命名见 [测试规范](testing-guidelines.md) 与 [目录结构规范](module-structure.md)。
+测试目标应链接被测目标和测试框架，不复制生产代码源文件列表。本例的测试目录与 `src/` 同级。实际结构、命名和执行方式见[项目测试入口](../../testing-guidelines.md)与[目录结构](../../module-structure.md)。
 
 ## 12. 构建命令
 
-始终使用源码目录和构建目录参数：
+显式指定源码和构建目录。以下示例使用单配置生成器和 CTest。
 
 ```powershell
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+# 将调试配置生成到 build 目录，避免生成文件混入源码目录。
 cmake --build build --parallel
+# 使用刚生成的配置并行构建，准备待测程序和测试目标。
 ctest --test-dir build --output-on-failure
+# 运行已注册的测试，失败时输出诊断信息以便定位问题。
 ```
 
-这组命令在源码外的 `build/` 目录配置、构建并运行测试。`build/` 已被项目忽略，禁止把其内容提交到仓库。
+项目未采用 CTest 时，将最后一步换成[项目验证方式](../../project/testing.md)中的测试命令。确保版本控制忽略生成目录。
 
-CMake 3.25 项目可以使用 `CMakePresets.json` 固化常用配置，并在文档中写明所需最低版本。
+项目选定的 CMake 版本支持预设时，可使用 `CMakePresets.json` 固化常用配置，并在文档中写明所需最低版本。
 
 ## 13. 检查清单
 
 - [ ] `cmake_minimum_required()` 与技术栈文档一致。
-- [ ] C++17 已显式启用，且关闭编译器扩展。
+- [ ] 使用 C++ 时，显式声明项目选定的语言标准并关闭编译器扩展。
 - [ ] 依赖通过 target 级命令声明。
 - [ ] `PUBLIC`、`PRIVATE` 和 `INTERFACE` 使用准确。
-- [ ] Qt 模块、自动 MOC/UIC/RCC 和资源文件配置完整。
-- [ ] Domain 目标没有 GUI 模块依赖。
+- [ ] 使用 Qt 时，模块、自动 MOC/UIC/RCC 和资源文件配置完整。
+- [ ] 构建目标之间的依赖与项目架构一致。
 - [ ] 第三方依赖版本固定且已登记来源和许可证。
-- [ ] 测试通过 `BUILD_TESTING` 和 CTest 接入。
+- [ ] 测试接入项目选用的工具。使用 CTest 时核对 `BUILD_TESTING` 和测试注册。
 - [ ] 使用 out-of-source 构建，生成目录未提交。
 
 ## 参考资料
@@ -352,5 +355,5 @@ CMake 3.25 项目可以使用 `CMakePresets.json` 固化常用配置，并在文
 - [Modern CMake](https://cliutils.gitlab.io/modern-cmake/)
 - [CMake 官方文档](https://cmake.org/cmake/help/latest/)
 - [Qt 5.15 CMake 手册](https://doc.qt.io/qt-5.15/cmake-manual.html)
-- [项目技术栈规范](technology-stack.md)
-- [项目架构规范](architecture.md)
+- [项目技术栈](../../technology-stack.md)
+- [项目架构](../../architecture.md)

@@ -1,13 +1,13 @@
 # Qt API 设计规范
 
-本文是 [C++ API 设计规范](cpp-api-design-guidelines.md) 的 Qt 专属补充，适用于 Qt 5.15.2 和 Qt 6 的公共头文件。通用的 ABI、错误处理、所有权和兼容性规则仍以 C++ API 设计规范为准。
+本文是 [C++ API 设计规范](../cpp/cpp-api-design-guidelines.md) 的 Qt 专属补充，适用于 Qt 公共头文件。按[项目技术栈](../../technology-stack.md)选择适用的 Qt 版本。通用的 ABI、错误处理、所有权和兼容性规则仍以 C++ API 设计规范为准。仅使用 C++ 和 Qt 编码约定时，可以不启用 `cmake` 模块。
 
-本文参考 [Qt API Design Principles](https://doc.qt.io/qt-6/design-principles.html)、[Qt Source and Binary Compatibility](https://doc.qt.io/qt-6/source-binary-compatibility.html)、[Qt D-Pointer](https://wiki.qt.io/D-Pointer) 和 [QObject Class Reference](https://doc.qt.io/qt-6/qobject.html)。外部资料提供设计依据，本仓库列出的“必须”和“禁止”属于项目强制规则。
+本文参考 [Qt API Design Principles](https://doc.qt.io/qt-6/design-principles.html)、[Qt Source and Binary Compatibility](https://doc.qt.io/qt-6/source-binary-compatibility.html)、[Qt D-Pointer](https://wiki.qt.io/D-Pointer) 和 [QObject Class Reference](https://doc.qt.io/qt-6/qobject.html)。项目启用本规范后，“必须”和“禁止”表示强制要求。
 
 ## QObject 类和 d-pointer
 
 - 对外暴露且需要 ABI 稳定的 QObject 实体类必须使用 d-pointer。d-pointer 是 Qt 对 PIMPL 的约定，用于把私有数据和实现移出公共类布局。
-- 本仓库的 d-pointer 存储统一使用 `std::unique_ptr<ClassPrivate>`，并命名为 `d_ptr`。它同时满足 Qt 的 d-pointer 约定和 C++ API 设计规范的唯一所有权要求。
+- d-pointer 存储统一使用 `std::unique_ptr<ClassPrivate>`，并命名为 `d_ptr`。它同时满足 Qt 的 d-pointer 约定和 C++ API 设计规范的唯一所有权要求。
 - 只有明确具有稳定布局、不会继续增加私有状态的简单值类型，才可以不使用 d-pointer。
 - 公共类必须提供 `QObject* parent = nullptr` 构造参数，除非该类型明确不属于 QObject 父子对象树。
 - QObject 派生类禁止复制。头文件必须显式删除复制构造函数和复制赋值运算符，或使用 Qt 提供的禁用复制宏。
@@ -39,7 +39,7 @@ private:
 
 ## 智能指针选择
 
-Qt 项目默认使用 C++ 标准智能指针。`std::unique_ptr`、`std::shared_ptr` 和 `std::weak_ptr` 的一般规则见 [C++ API 设计规范](cpp-api-design-guidelines.md)。
+Qt 项目默认使用 C++ 标准智能指针。`std::unique_ptr`、`std::shared_ptr` 和 `std::weak_ptr` 的一般规则见 [C++ API 设计规范](../cpp/cpp-api-design-guidelines.md)。
 
 只有需要 Qt 特有语义或与 Qt API 直接互操作时，才必须使用 Qt 智能指针：
 
@@ -101,6 +101,6 @@ Qt 项目默认使用 C++ 标准智能指针。`std::unique_ptr`、`std::shared_
 
 本文件只补充 Qt 特有的 API 设计要求：
 
-- 通用公共头文件、PIMPL、错误码、`std::optional`、所有权和 ABI 规则见 [C++ API 设计规范](cpp-api-design-guidelines.md)。
+- 通用公共头文件、PIMPL、错误码、`std::optional`、所有权和 ABI 规则见 [C++ API 设计规范](../cpp/cpp-api-design-guidelines.md)。
 - Qt 命名、线程、构建和 Qt 类型使用规则见 [Qt 编码规范](qt-coding-guidelines.md)。
 - Qt 信号、槽、属性、模型和界面的注释规则见 [Qt 注释规范](qt-doxygen-guidelines.md)。

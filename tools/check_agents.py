@@ -1,5 +1,6 @@
 """离线检查 Codex 角色、ADR、协作文档及状态图。需要 Python 3.11+。"""
 
+import os
 import re
 import tomllib
 from pathlib import Path
@@ -19,12 +20,22 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def check_roles():
-    agents = tomllib.loads(read(CODEX / "config.toml"))["agents"]
+def check_effort(config, source):
+    if "model_reasoning_effort" in config:
+        effort = config["model_reasoning_effort"]
+        require(isinstance(effort, str) and effort and not any(c.isspace() for c in effort),
+                f"{source} 的 model_reasoning_effort 应为非空且不含空白的字符串")
+
+
+def check_roles(codex=CODEX):
+    config = tomllib.loads(read(codex / "config.toml"))
+    check_effort(config, "config.toml")
+    agents = config.get("agents")
+    require(isinstance(agents, dict), "缺少有效的 [agents] 配置")
     require(agents.get("enabled") is True, "项目未启用子 Agent")
     limit = agents.get("max_concurrent_threads_per_session")
-    require(type(limit) is int and limit == 3, "每个会话的并发上限应为 3")
-    roles = {p.stem for p in (CODEX / "agents").glob("*.toml")}
+    require(type(limit) is int and limit > 0, "每个会话的并发上限应为正整数")
+    roles = {p.stem for p in (codex / "agents").glob("*.toml")}
     registered = {k for k, v in agents.items() if isinstance(v, dict)}
     required = {"implementer", "verifier", "reviewer", "researcher"}
     missing = (required - roles) | (roles ^ registered)
@@ -32,13 +43,11 @@ def check_roles():
     for name in sorted(roles):
         relative = f"agents/{name}.toml"
         require(agents[name].get("config_file") == relative, f"{name} 的 config_file 错误")
-        role = tomllib.loads(read(CODEX / relative))
+        role = tomllib.loads(read(codex / relative))
         require(role.get("name") == name, f"{relative} 的名称与注册名不符")
         for key in ("description", "developer_instructions"):
             require(isinstance(role.get(key), str) and role[key].strip(), f"{relative} 缺少 {key}")
-        expected = {"researcher": "medium", "reviewer": "high"}.get(name)
-        if expected:
-            require(role.get("model_reasoning_effort") == expected, f"{name} 的推理强度与方案不符")
+        check_effort(role, relative)
     print(f"PASS  {len(roles)} 个角色，配置并发上限 {limit}")
 
 
@@ -63,19 +72,24 @@ def check_decisions():
     print(f"PASS  {len(numbers)} 项独立 ADR")
 
 
-def check_links():
-    documents = [ROOT / name for name in ("AGENTS.md", "README.md", "CONTRIBUTING.md")]
-    documents.extend(DOCS.glob("*.md"))
-    documents.extend((DOCS / "adr").glob("*.md"))
+def check_links(root=ROOT):
+    root = root.resolve()
+    documents = [root / name for name in ("AGENTS.md", "README.md", "CONTRIBUTING.md", "VERSIONING.md")]
+    docs = root / "docs"
+    for folder, directories, files in os.walk(docs):
+        if Path(folder) == docs and "api" in directories:
+            directories.remove("api")
+        documents.extend(Path(folder) / name for name in files if name.lower().endswith(".md"))
     count = 0
-    for path in documents:
+    for path in sorted(documents):
         prose = re.sub(r"^```.*?^```[ \t]*$", "", read(path), flags=re.M | re.S)
         for target in re.findall(r"\]\(([^)\s]+)\)", prose):
             url = urlsplit(target)
             if url.scheme or url.netloc or not url.path:
                 continue
             file = (path.parent / unquote(url.path)).resolve()
-            require(file.is_relative_to(ROOT) and file.exists(), f"{path.name} 的本地链接无效 {target}")
+            require(file.is_relative_to(root) and file.exists(),
+                    f"{path.relative_to(root).as_posix()} 的本地链接无效 {target}")
             count += 1
     print(f"PASS  {count} 个本地文件链接")
 

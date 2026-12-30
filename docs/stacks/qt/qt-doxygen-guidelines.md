@@ -1,6 +1,6 @@
 # Qt 注释规范
 
-本文是 [C++ 注释规范](cpp-doxygen-introduction.md) 的 Qt 专属补充，适用于 Qt 5.15.2 和 Qt 6。通用 Doxygen 注释块、关键字和注释格式以 C++ 注释规范为准，本文只约定 Qt API 特有的语义。
+本文是 [C++ 注释规范](../cpp/cpp-doxygen-introduction.md) 的 Qt 专属补充，Qt 版本以[项目技术栈](../../technology-stack.md)为准。通用 Doxygen 注释块、关键字和注释格式以 C++ 注释规范为准，本文只约定 Qt API 特有的语义。
 
 ## 适用范围
 
@@ -136,6 +136,5 @@ void on_saveButton_clicked();
 - Qt 公共声明优先在头文件中注释，源文件只补充实现原因和算法约束。
 - 属性、信号、槽和枚举的注释应紧邻对应声明。
 - 不重复抄写 `Q_PROPERTY`、函数名或信号名已经表达的信息。
-- `@param`、`@return`、`@note` 等通用关键字的用法见 [C++ 注释规范](cpp-doxygen-introduction.md)。
-- 完整 Doxygen 关键字和高级用法见 [Doxygen 详细参考](cpp-doxygen-reference.md)。
-
+- `@param`、`@return`、`@note` 等通用关键字的用法见 [C++ 注释规范](../cpp/cpp-doxygen-introduction.md)。
+- 完整 Doxygen 关键字和高级用法见 [Doxygen 详细参考](../cpp/cpp-doxygen-reference.md)。

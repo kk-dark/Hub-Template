@@ -1,0 +1,14 @@
+# 由当前项目维护。工作流和任务名对应 GitHub Actions 的显示名称。
+[github]
+base_branch = "main"
+required_jobs = [
+    { workflow = "Agent workflow", job = "检查角色、ADR 和状态机" },
+    { workflow = "commitlint", job = "检查 Commit 信息" },
+]
+
+[stacks]
+enabled = ["cpp", "qt", "cmake"]
+
+[release]
+version_docs = true
+doxygen_pages = false

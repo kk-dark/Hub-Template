@@ -1,6 +1,6 @@
 # C++ 编码规范
 
-本文适用于本仓库中的 C++ 源码、头文件、测试和示例代码。本文使用以下明确措辞：
+启用本规范后，C++ 源码、头文件、测试和示例代码均遵循下列规则。语言标准和工具链以[项目技术栈](../../technology-stack.md)为准，代码示例按目标标准调整。
 
 - **必须**：违反后不得合并。
 - **禁止**：不得使用。
@@ -117,7 +117,7 @@ std::unique_ptr<Connection> create_connection();
 - 函数参数超过四个时，必须评估是否改用参数结构体。
 - 输出结果优先使用返回值，禁止使用非必要的输出指针参数。
 - 禁止返回局部对象的引用或指针。
-- 函数必须明确选择异常、错误码、`std::optional` 或 `std::expected` 表达失败。
+- 函数必须明确选择异常、错误码或项目语言标准支持的结果类型（如 `std::optional`、`std::expected`）表达失败。
 - 禁止同时用返回值、输出参数和异常表达同一种失败状态。
 - 枚举必须优先使用 `enum class`。
 - 禁止使用 C 风格转换，必须使用语义正确的 C++ 显式转换。
@@ -185,7 +185,7 @@ static bool is_valid_port(int port);
 
 - 代码格式化统一使用项目配置的 `clang-format`。格式规则应提交为 `.clang-format`，并在 CI 中检查格式差异。
 - 静态检查统一使用项目配置的 `clang-tidy`。检查规则应提交为 `.clang-tidy`，并在 CI 中执行。
-- 在仓库根目录运行 `clang-tidy --verify-config` 校验规则。接入真实 Qt 目标时，先配置并构建目标以生成 moc 等文件，再使用 `clang-tidy -p build <源文件>` 读取该目标的 `compile_commands.json`，取得实际 Qt 头文件路径和编译宏。[本仓库的检查规则](../.clang-tidy)
+- 在仓库根目录运行 `clang-tidy --verify-config` 校验 `.clang-tidy`。接入真实构建目标时，先生成编译数据库及所需的头文件，再按 [C/C++ Linter 说明](cpp-linter.md)读取该目标的 `compile_commands.json`，取得实际头文件路径和编译宏。
 - 规则按误报风险分为低、中、高三组。低风险规则先作为 CI 门禁，中/高风险规则需要结合 Qt、ABI 和平台代码单独评估。
 - `clang-format` 的规则说明见 [ClangFormatStyleOptions](https://clang.llvm.org/docs/ClangFormatStyleOptions.html)。
 - `clang-tidy` 的检查说明见 [Clang-Tidy Checks](https://clang.llvm.org/extra/clang-tidy/checks/list.html)。

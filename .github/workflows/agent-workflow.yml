@@ -2,19 +2,18 @@ name: Agent workflow
 
 on:
   push:
+    branches: ['**']
     paths:
       - '.codex/**'
-      - '.github/ISSUE_TEMPLATE/**'
-      - '.github/workflows/agent-workflow.yml'
+      - '.github/**'
       - 'tools/check_*.py'
       - 'test/tools/**'
-      - 'AGENTS.md'
-      - 'docs/agent-*.md'
-      - 'docs/diagrams/**'
-      - 'docs/adr.md'
-      - 'docs/adr/**'
+      - '*.md'
+      - 'docs/**'
+      - 'package*.json'
+      - 'cliff.toml'
+      - '.clang-format'
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -27,8 +26,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: 检查仓库中的协作配置
         run: python3 -I tools/check_agents.py
-      - name: 离线验证 Issue 标题、模板和 PR 合并条件
+      - name: 核对技术栈和项目入口
+        run: python3 -I tools/check_stack.py
+      - name: 核对文档版本和 PR 递增
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            test -n "$BASE_SHA"
+            python3 -I tools/check_version.py --base "$BASE_SHA"
+          else
+            python3 -I tools/check_version.py
+          fi
+      - name: 离线验证协作工具和合并条件
         run: python3 -I -m unittest discover -s test/tools -v

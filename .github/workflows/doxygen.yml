@@ -2,18 +2,19 @@ name: Doxygen
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - "src/**"
       - "Doxyfile"
-      - "docs/*doxygen*.md"
+      - "docs/stacks/**/*doxygen*.md"
+      - "docs/project/settings.toml"
       - ".github/workflows/doxygen.yml"
   pull_request:
-    branches: [main]
     paths:
       - "src/**"
       - "Doxyfile"
-      - "docs/*doxygen*.md"
+      - "docs/stacks/**/*doxygen*.md"
+      - "docs/project/settings.toml"
       - ".github/workflows/doxygen.yml"
   workflow_dispatch:
 
@@ -25,9 +26,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  configuration:
+    name: 检查可选 Doxygen Pages 配置
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.settings.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 核对项目配置和 Doxygen Pages 开关
+        id: settings
+        run: |
+          enabled=$(python3 -I tools/check_stack.py --doxygen-pages)
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: configuration
+    if: needs.configuration.outputs.enabled == 'true'
     name: 构建 Doxygen 文档
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
@@ -61,15 +81,18 @@ jobs:
         run: test -f docs/api/html/index.html
 
       - name: 上传 Pages 构建产物
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         uses: actions/upload-pages-artifact@v3
         with:
           path: docs/api/html
 
   deploy:
     name: 发布到 GitHub Pages
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    if: >-
+      needs.configuration.outputs.enabled == 'true' &&
+      github.event_name != 'pull_request' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: [configuration, build]
     permissions:
       pages: write
       id-token: write

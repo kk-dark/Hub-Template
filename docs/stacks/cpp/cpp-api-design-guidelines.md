@@ -1,10 +1,10 @@
 # C++ API 设计规范
 
-本文适用于所有对外暴露在公共头文件中的 C++ `public` 接口，包括类、结构体、函数、枚举、类型别名、常量和宏。实现文件中的内部接口不受本文约束，但仍必须遵守 [C++ 编码规范](cpp-coding-guidelines.md)。Qt 公共 API 的额外规则见 [Qt API 设计规范](qt-api-design-guidelines.md)。
+本文适用于所有对外暴露在公共头文件中的 C++ `public` 接口，包括类、结构体、函数、枚举、类型别名、常量和宏。实现文件中的内部接口不受本文约束，但仍必须遵守 [C++ 编码规范](cpp-coding-guidelines.md)。使用 Qt 时，按[项目技术栈](../../technology-stack.md)选用 Qt 公共 API 规范。
 
 本文的目标是保持接口清晰、所有权明确，并降低发布后的 ABI 兼容成本。公共 API 的注释遵循 [C++ 注释规范](cpp-doxygen-introduction.md)。
 
-本文参考 [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines)、[Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html)、[cppreference 的 PImpl 说明](https://en.cppreference.com/w/cpp/language/pimpl) 和 [Qt 的 D-Pointer 说明](https://wiki.qt.io/D-Pointer)。外部资料作为设计依据，本仓库列出的“必须”和“禁止”属于本项目的强制规则。
+本文参考 [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines)、[Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html)、[cppreference 的 PImpl 说明](https://en.cppreference.com/w/cpp/language/pimpl) 和 [Qt 的 D-Pointer 说明](https://wiki.qt.io/D-Pointer)。项目启用本规范后，“必须”和“禁止”表示强制要求。
 
 ## 公共头文件边界
 
@@ -22,7 +22,7 @@
 
 PImpl 通过不透明指针把实现细节移出对象布局，可用于减少头文件依赖并保持 ABI 稳定，具体机制见 [cppreference 的 PImpl 说明](https://en.cppreference.com/w/cpp/language/pimpl)。对外暴露的实体类必须统一使用 PIMPL。公共类的头文件只保留一个指向实现类的 `std::unique_ptr<Impl>`。
 
-Qt 项目中的库类可以参考 Qt 的 [D-Pointer 模式](https://wiki.qt.io/D-Pointer)，但本仓库统一使用标准 C++ 的 `std::unique_ptr<Impl>` 表达实现所有权。
+Qt 项目中的库类可以参考 Qt 的 [D-Pointer 模式](https://wiki.qt.io/D-Pointer)。本规范统一使用标准 C++ 的 `std::unique_ptr<Impl>` 表达实现所有权。
 
 ```cpp
 class Connection
@@ -119,7 +119,7 @@ public:
 ## 兼容性和版本演进
 
 - 新增公共 API 必须说明引入版本，废弃 API 必须使用 `[[deprecated]]` 并提供替代接口。
-- 删除、重命名、改变参数类型、改变所有权或改变错误码含义都属于破坏性变更，必须按 [版本控制规范](../VERSIONING.md) 处理。
+- 删除、重命名、改变参数类型、改变所有权或改变错误码含义都属于破坏性变更，按项目的产品版本规则处理并说明迁移办法。模板文档的版本规则见[版本控制规范](../../../VERSIONING.md)。
 - 已发布的枚举值不得重新编号或改变含义。
 - 已发布的错误码不得复用旧含义。
 - 公共类的虚函数、信号、槽和属性变更必须评估 ABI 与源码兼容性。
@@ -133,4 +133,3 @@ public:
 - `ErrorCode` 必须为每个可观察错误提供明确含义。
 - 公共 API 新增或修改时必须补充正常路径、错误路径和兼容性测试。
 - 发布前必须使用项目配置的 ABI 检查工具或等效方法检查公共接口变化。
-
