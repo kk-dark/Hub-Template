@@ -10,11 +10,14 @@
 gh auth status
 git remote -v
 $repo = gh repo view --json nameWithOwner --jq .nameWithOwner
+$base = gh repo view $repo --json defaultBranchRef --jq .defaultBranchRef.name
+if ($LASTEXITCODE -ne 0 -or !$base) { throw '无法确认默认分支' }
 $repo
+$base
 # 核对登录身份、origin 和目标仓库，防止向模板源仓库误发请求。
 ```
 
-从模板创建新仓库时，管理员在 GitHub 的 **Settings → General → Pull Requests** 启用 **Allow squash merging** 和 **Automatically delete head branches**，在 **Labels** 中创建 `人工审核`。以下设置在首次处理 PR 前核对，创建 Issue 无需等待这些设置。核对 `main` 的保护规则。若要求额外批准，Agent 必须遵守，不能绕过。
+从模板创建新仓库时，管理员在 GitHub 的 **Settings → General → Pull Requests** 启用 **Allow squash merging** 和 **Automatically delete head branches**，在 **Labels** 中创建 `人工审核`。以下设置在首次处理 PR 前核对，创建 Issue 无需等待这些设置。确认 `$base` 与[项目设置](project/settings.toml)中的 `github.base_branch` 一致并核对保护规则。若要求额外批准，Agent 必须遵守，不能绕过。
 
 ```powershell
 gh repo view $repo --json deleteBranchOnMerge,squashMergeAllowed
@@ -72,13 +75,13 @@ $record
 
 ## 分支与提交范围
 
-按[分支规范](branching-guidelines.md)从最新 `main` 创建工作分支。新建 Issue 时可参考 `$task.branch` 返回的默认前缀，沿用已有 Issue 或前缀为空时按交付物选择。一个 Issue、分支和 PR 只处理一个目标。
+按[分支规范](branching-guidelines.md)从最新默认分支创建工作分支。新建 Issue 时可参考 `$task.branch` 返回的默认前缀，沿用已有 Issue 或前缀为空时按交付物选择。一个 Issue、分支和 PR 只处理一个目标。
 
-每次只暂存一个逻辑变更，运行适用检查并记录命令与结果。
+若项目启用文档版本管理，按[版本规范](../VERSIONING.md)在工作分支递增并验证版本。每次只暂存一个逻辑变更，运行适用检查并记录命令与结果。
 
 ```powershell
 $branch = git branch --show-current
-if (!$branch -or $branch -eq 'main') { throw '请切换到当前 Issue 的工作分支' }
+if (!$branch -or $branch -eq $base) { throw '请切换到当前 Issue 的工作分支' }
 git status --short --branch
 git diff --check
 git diff --cached --check
@@ -105,21 +108,21 @@ if ($LASTEXITCODE -ne 0 -or !$remoteRef -or $remoteRef.Split("`t")[0] -ne $sha) 
 
 ```powershell
 $env:GH_PROMPT_DISABLED = '1'
-$existing = @(gh pr list --repo $repo --state open --base main --head $branch --json number,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | .number')
+$existing = @(gh pr list --repo $repo --state open --base $base --head $branch --json number,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | .number')
 if ($LASTEXITCODE -ne 0 -or $existing.Count -gt 1) { throw '无法确定现有 PR，请核对远端' }
 # 禁用终端交互并查重，避免重试时重复提交或误用同名 fork 分支。
 
 if ($existing.Count -eq 1) {
     $prRef = $existing[0]
 } else {
-    $prRef = gh pr create --repo $repo --base main --head $branch --title $title --body-file $bodyFile
+    $prRef = gh pr create --repo $repo --base $base --head $branch --title $title --body-file $bodyFile
     if ($LASTEXITCODE -ne 0 -or !$prRef) { throw '创建结果不明，重试前先查远端' }
 }
 # 已有 PR 沿用原编号，新 PR 使用命令返回的 URL，确保后续检查指向同一条 PR。
 
 $created = gh pr view $prRef --repo $repo --json number,url,state,isCrossRepository,baseRefName,headRefName,headRefOid | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or !$created.number -or !$created.url -or $created.state -ne 'OPEN' -or
-    $created.isCrossRepository -or $created.baseRefName -cne 'main' -or
+    $created.isCrossRepository -or $created.baseRefName -cne $base -or
     $created.headRefName -cne $branch -or $created.headRefOid -ne $sha) { throw 'PR 或提交与预期不符' }
 $pr = $created.number
 $created.url
@@ -138,7 +141,7 @@ $created.url
 function Get-VerifiedPullRequest {
     $info = gh pr view $pr --repo $repo --json state,isDraft,isCrossRepository,baseRefName,headRefName,headRefOid,labels | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0 -or $info.state -ne 'OPEN' -or $info.isDraft -or $info.isCrossRepository -or
-        $info.baseRefName -cne 'main' -or $info.headRefName -cne $branch -or $info.headRefOid -ne $sha) {
+        $info.baseRefName -cne $base -or $info.headRefName -cne $branch -or $info.headRefOid -ne $sha) {
         throw '无法确认 PR 分支与验证版本，请核对远端并重新汇合'
     }
     if ($info.labels.name -contains '人工审核') { throw '暂停，等待人处理人工审核标签' }
@@ -160,13 +163,27 @@ if ($LASTEXITCODE -ne 0) { throw '自审记录提交失败' }
 
 ## 合并和核验
 
-先核对任务范围和 Squash 提交标题。合并前用[只读脚本](../tools/check_pr.py)核对同仓库 PR 的最新 SHA、标签、当前账号的自审 Comment、讨论、CI 和可合并状态。CI 总状态须为成功，且 `Agent workflow` 和 `commitlint` 在当前 PR 上的检查均已通过。仅有推送检查或早于本次 PR 的结果时继续等待。若项目调整必需任务，同步维护脚本的 `REQUIRED_JOBS` 和[测试](../test/tools/test_check_pr.py)。
+先核对任务范围和 Squash 提交标题。合并前用[只读脚本](../tools/check_pr.py)核对同仓库 PR 的最新 SHA、标签、当前账号的自审 Comment、讨论、CI 和可合并状态。CI 总状态须为成功，且 `github.required_jobs` 列出的工作流与任务在当前 PR 上均已通过。仅有推送检查或早于本次 PR 的结果时继续等待。若项目调整必需任务，同步核对工作流、保护规则、项目设置和[测试](../test/tools/test_check_pr.py)。
+
+合并前在已自审的干净工作分支复核版本。将已审定的 Squash 正文写入 `$squashBody`，保留议题关联和必要的 `BREAKING CHANGE:` 迁移说明。若标题或正文有变动，先复核后再继续。
 
 ```powershell
-python -X utf8 -I tools/check_pr.py --repo $repo --pr $pr --branch $branch --sha $sha
+git fetch origin --tags
+if ($LASTEXITCODE -ne 0) { throw '无法刷新目标分支和标签' }
+$baseSha = git rev-parse "origin/$base"
+if ($LASTEXITCODE -ne 0 -or !$baseSha -or (git rev-parse HEAD) -ne $sha -or (git status --porcelain)) { throw '请核对工作区与提交' }
+git merge-base --is-ancestor $baseSha $sha
+if ($LASTEXITCODE -ne 0) { throw '目标已前移，先同步、验证并重新自审' }
+# 确认工作分支包含最新目标提交，避免把过期检查用于新的合并结果。
+
+python -X utf8 -I tools/check_version.py --base $baseSha
+if ($LASTEXITCODE -ne 0) { throw '文档版本或标签冲突' }
+# 检查并行任务是否占用版本。独立管理产品版本的项目会跳过此项。
+
+python -X utf8 -I tools/check_pr.py --repo $repo --pr $pr --branch $branch --sha $sha --base-sha $baseSha
 if ($LASTEXITCODE -ne 0) { throw '合并条件未满足，停止合并' }
-# 重新读取 GitHub 当前状态，标签、讨论或检查变化时立即停止。
-gh api --method PUT "repos/$repo/pulls/$pr/merge" -f merge_method=squash -f sha=$sha
+# 重新读取 GitHub 当前状态，核对两端提交、标签、讨论和检查。
+gh api --method PUT "repos/$repo/pulls/$pr/merge" -f merge_method=squash -f sha=$sha -f "commit_title=$title (#$pr)" -f "commit_message=$squashBody"
 if ($LASTEXITCODE -ne 0) { throw '合并请求失败，请核对远端状态' }
 # 直接提交 Squash 请求并锁定已验证的 SHA，避免排队后按过时条件合并。
 ```
@@ -176,7 +193,7 @@ if ($LASTEXITCODE -ne 0) { throw '合并请求失败，请核对远端状态' }
 ```powershell
 $merged = gh pr view $pr --repo $repo --json state,headRefName,headRefOid,baseRefName,isCrossRepository,mergeCommit | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or $merged.state -ne 'MERGED' -or !$merged.mergeCommit.oid -or
-    $merged.isCrossRepository -or $merged.baseRefName -cne 'main' -or
+    $merged.isCrossRepository -or $merged.baseRefName -cne $base -or
     $merged.headRefName -cne $branch -or $merged.headRefOid -ne $sha) { throw '请核对实际合并版本' }
 gh issue view $issue --repo $repo --json state,url
 # 确认合并的是已验证的提交，Issue 按关联方式关闭或保留。
@@ -186,18 +203,20 @@ if ($LASTEXITCODE -ne 2) { throw '远端分支仍存在或查询失败，暂停�
 # 只有返回码 2 表示远端已无该引用，不能把网络故障当成自动删除成功。
 ```
 
-GitHub 自动删除可能稍有延迟。若远端分支仍在，稍后重查，核对设置、分支保护和是否已有新提交，保留异常分支。工作区干净时同步本地 `main`。
+GitHub 自动删除可能稍有延迟。若远端分支仍在，稍后重查，核对设置、分支保护和是否已有新提交，保留异常分支。工作区干净时同步本地默认分支。
 
 ```powershell
-git switch main
+git switch $base
 if ($LASTEXITCODE -ne 0) { throw '切换主分支失败' }
-git pull --ff-only origin main
+git pull --ff-only origin $base
 if ($LASTEXITCODE -ne 0) { throw '快进同步失败' }
-git merge-base --is-ancestor $merged.mergeCommit.oid origin/main
-if ($LASTEXITCODE -ne 0) { throw '尚未确认合并提交进入远端 main' }
+git merge-base --is-ancestor $merged.mergeCommit.oid "origin/$base"
+if ($LASTEXITCODE -ne 0) { throw '尚未确认合并提交进入远端默认分支' }
 # 快进同步后确认合并提交已进入主分支，再考虑清理本地工作分支。
 ```
 
-按[分支规范](branching-guidelines.md)核对本地工作分支 SHA 和清理权限。禁止直接推送 `main`、强制推送、改写共享历史或绕过保护。合并后发现的问题另提 Issue。
+启用文档版本管理时，每次合并后按[发布流程](git-cliff.md#发布流程)对已核验的 Squash 提交打标签，等待并核对 Release。失败时保留合并结果并从发布步骤恢复。
+
+按[分支规范](branching-guidelines.md)核对本地工作分支 SHA 和清理权限。禁止直接推送默认分支、强制推送、改写共享历史或绕过保护。合并后发现的问题另提 Issue。
 
 提交检查、身份验证、权限、网络、分支保护或合并队列阻塞时，保留本地成果和远程分支。记录失败命令、具体原因、当前 SHA、Issue 或 PR 链接、下一步和负责人。恢复后先核对远端实际状态，再从受阻步骤继续。

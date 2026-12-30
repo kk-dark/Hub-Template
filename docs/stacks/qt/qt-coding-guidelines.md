@@ -1,8 +1,8 @@
 # Qt 编码规范
 
-本文适用于 Qt 5.15.2 和 Qt 6 的 C++ 源码、头文件、测试和示例代码。本文只规定 Qt 专属写法。通用 C++ 规则见 [C++ 编码规范](cpp-coding-guidelines.md)，Doxygen 注释见 [C++ 注释规范](cpp-doxygen-introduction.md)，Qt 特有的注释规则见 [Qt 注释规范](qt-doxygen-guidelines.md)。
+本文适用于 Qt 项目的 C++ 源码、头文件、测试和示例代码。本文只规定 Qt 专属写法。通用 C++ 规则见 [C++ 编码规范](../cpp/cpp-coding-guidelines.md)，Doxygen 注释见 [C++ 注释规范](../cpp/cpp-doxygen-introduction.md)，Qt 特有的注释规则见 [Qt 注释规范](qt-doxygen-guidelines.md)。
 
-本文将 Qt 5.15.2 简称为 Qt 5.15，不将所有 Qt 5 版本统称为 Qt 5。未标注版本的规则同时适用于 Qt 5.15.2 和 Qt 6。标注版本的规则只适用于对应版本。项目必须在构建配置中明确 Qt 主版本，不能把 Qt 5 和 Qt 6 的 API 混用在同一个目标中。
+Qt 版本由[项目技术栈](../../technology-stack.md)声明。下文以 Qt 5.15.2（简称 Qt 5.15）和 Qt 6 为例说明差异。标注版本的规则只适用于对应版本。构建配置必须明确 Qt 主版本，不能把 Qt 5 和 Qt 6 的 API 混用在同一个目标中。
 
 本文使用以下明确措辞：
 
@@ -206,15 +206,15 @@ Qt 代码使用与普通 C++ 相同的 Doxygen 规范：
 - `Q_PROPERTY` 必须在注释中说明属性语义和 `NOTIFY` 信号。
 - UI 交互行为必须说明用户可见结果。
 
-通用写法见 [精简版 C++ 注释规范](cpp-doxygen-introduction.md) 和 [Doxygen 详细参考](cpp-doxygen-reference.md)，Qt 特有写法见 [Qt 注释规范](qt-doxygen-guidelines.md)。
+通用写法见 [精简版 C++ 注释规范](../cpp/cpp-doxygen-introduction.md) 和 [Doxygen 详细参考](../cpp/cpp-doxygen-reference.md)，Qt 特有写法见 [Qt 注释规范](qt-doxygen-guidelines.md)。
 
 ## 10. 构建和检查
 
-- Qt 5.15 模块必须通过 CMake `find_package(Qt5 5.15 REQUIRED COMPONENTS ...)` 或项目统一的 qmake 配置声明。Qt 6 模块必须通过 `find_package(Qt6 REQUIRED COMPONENTS ...)` 声明。
-- Qt 类型使用的模块必须在构建目标中显式链接。Qt 5.15 使用 `Qt5::Core`、`Qt5::Gui` 或 `Qt5::Widgets`，Qt 6 使用对应的 `Qt6::` 目标。
+- 在项目选用的构建系统中声明实际使用的 Qt 模块。以 CMake 为例，Qt 5.15 可用 `find_package(Qt5 5.15 REQUIRED COMPONENTS ...)`，Qt 6 可用 `find_package(Qt6 REQUIRED COMPONENTS ...)`。
+- Qt 类型使用的模块必须在构建目标中显式链接。采用 CMake 时，Qt 5.15 使用 `Qt5::Core`、`Qt5::Gui` 或 `Qt5::Widgets`，Qt 6 使用对应的 `Qt6::` 目标。
 - 使用 `Q_OBJECT` 的 CMake 目标必须启用 Qt 的自动 MOC、UIC 和 RCC 处理。使用 qmake 的项目必须将相关源文件纳入对应的 `SOURCES`、`HEADERS`、`FORMS` 或 `RESOURCES` 配置。
 - 禁止提交构建目录、`moc_*.cpp`、`ui_*.h`、`qrc_*.cpp` 等生成文件，除非项目明确要求提交。
 - 提交前必须运行项目已有的构建和测试命令。
 - 文档或配置修改至少运行 `git diff --check`。
 
-Qt API 细节以项目实际使用版本的 [Qt 5.15 Documentation](https://doc.qt.io/qt-5.15/) 或 [Qt 6 Documentation](https://doc.qt.io/qt-6/) 为准。项目自己的规则以本文为准。
+Qt API 细节以项目实际使用版本的官方文档为准，例如 [Qt 5.15 Documentation](https://doc.qt.io/qt-5.15/) 和 [Qt 6 Documentation](https://doc.qt.io/qt-6/)。项目补充规则见[编码约定](../../project/coding-rules.md)。

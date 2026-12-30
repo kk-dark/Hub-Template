@@ -3,10 +3,9 @@ name: commitlint
 on:
   pull_request:
     types: [opened, edited, ready_for_review, synchronize, reopened]
-    branches: [main, master, develop]
 
   push:
-    branches: [main, master, develop]
+    branches: ['**']
 
 permissions:
   contents: read

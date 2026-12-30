@@ -105,5 +105,8 @@ CMakeLists.txt.user*
 # Node.js 依赖目录，不提交本地安装的 npm 依赖
 node_modules/
 
+# 离线检查和单元测试生成的 Python 缓存
+__pycache__/
+
 # Doxygen 本地生成目录和日志
 docs/api/

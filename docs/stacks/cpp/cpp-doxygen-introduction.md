@@ -1,19 +1,6 @@
 # C++ 注释规范
 
-本项目使用 [Doxygen](https://www.doxygen.nl/) 生成 C++ API 文档。公共头文件中的类、结构体、枚举、类型别名、命名空间、函数和重要成员应提供注释。
-
-Windows 开发环境使用以下命令安装项目基线版本：
-
-```powershell
-winget search doxygen
-winget install --id DimitriVanHeesch.Doxygen -e
-winget install --id Graphviz.Graphviz -e
-doxygen -v
-```
-
-当前基线版本为 Doxygen `1.18.0`。提交前应确认本机输出与该版本一致。
-Doxygen 生成类图 / 调用图要靠 Graphviz 的 `dot`。
-
+使用 [Doxygen](https://www.doxygen.nl/) 生成 C++ API 文档时，公共头文件中的类、结构体、枚举、类型别名、命名空间、函数和重要成员应提供注释。工具版本按项目选择，安装、核对版本和生成文档的步骤见 [Doxygen 文档生成](doxygen.md)。
 
 ## 基本写法
 

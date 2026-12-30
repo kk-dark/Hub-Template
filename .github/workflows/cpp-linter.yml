@@ -4,14 +4,11 @@ on:
   pull_request:
     # 触发类型
     types: [opened, synchronize, reopened]
-    # 触发的 base 分支
-    branches: [main, master, develop]
-    #
-    paths: ['**.c', '**.cpp', '**.h', '**.hpp', '**.cxx', '**.hxx', '**.cc', '**.hh', '.clang-format', '.clang-tidy', '.github/workflows/cpp-linter.yml']
+    paths: ['**.c', '**.cpp', '**.h', '**.hpp', '**.cxx', '**.hxx', '**.cc', '**.hh', '.clang-format', '.clang-tidy', '.github/workflows/cpp-linter.yml', 'docs/project/settings.toml', 'docs/technology-stack.md', 'tools/check_stack.py']
 
   push:
-    branches: [main, master, develop]
-    paths: ['**.c', '**.cpp', '**.h', '**.hpp', '**.cxx', '**.hxx', '**.cc', '**.hh', '.clang-format', '.clang-tidy', '.github/workflows/cpp-linter.yml']
+    branches: ['**']
+    paths: ['**.c', '**.cpp', '**.h', '**.hpp', '**.cxx', '**.hxx', '**.cc', '**.hh', '.clang-format', '.clang-tidy', '.github/workflows/cpp-linter.yml', 'docs/project/settings.toml', 'docs/technology-stack.md', 'tools/check_stack.py']
 
 # 作业列表
 jobs:
@@ -28,7 +25,20 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v7
 
+      - name: 检查项目是否启用 C++
+        id: stack
+        run: |
+          standard=$(python3 -I tools/check_stack.py --cpp-standard)
+          if [ -n "$standard" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "standard=$standard" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 项目没有 C++ 时不安装或运行 C/C++ 工具链。
       - name: 代码格式检查和静态分析
+        if: steps.stack.outputs.enabled == 'true'
         uses: cpp-linter/cpp-linter-action@v2
         id: linter
         env:
@@ -40,7 +50,7 @@ jobs:
 
           style: file
           tidy-checks: ''
-          extra-args: '-std=c++17'
+          extra-args: '-std=${{ steps.stack.outputs.standard }}'
 
           # 忽略检查的文件
           ignore-format: ''

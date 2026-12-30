@@ -1,25 +1,35 @@
 # C/C++ Linter
 
-本仓库使用 `cpp-linter/cpp-linter-action` 同时运行 clang-format 和 clang-tidy。clang-format 负责排版一致性，clang-tidy 负责静态分析。两者共用 LLVM 23 工具链，项目代码按 C++17 解析。
+模板的 `cpp-linter/cpp-linter-action` 同时运行 clang-format 和 clang-tidy。前者检查排版一致性，后者执行静态分析。两者共用工作流指定的 LLVM 工具链，按[项目技术栈](../../technology-stack.md)声明的语言标准解析代码。
 
 ## 配置文件
 
 | 文件 | 用途 |
 | --- | --- |
+| `docs/technology-stack.md` | 启用 `cpp` 时，用唯一的两列表格行 `\| C++ \| C++NN \|` 声明实际项目基线，`NN` 为两位数字。 |
 | `.clang-format` | clang-format 的排版规则，供本地工具、编辑器和 CI 共用。 |
 | `.clang-tidy` | clang-tidy 的检查集合，按低、中、高误报风险分类。空的 `tidy-checks` 让 CI 读取此文件。 |
 | `.github/workflows/cpp-linter.yml` | GitHub Actions 中的 C/C++ Linter 入口。 |
+
+更换标准时同步修改技术栈、构建配置和 `.clang-format` 中唯一的 `Standard: c++NN`。在仓库根目录检查两处声明是否一致。
+
+```powershell
+python tools/check_stack.py --cpp-standard
+# 核对项目基线与格式配置，提前发现版本冲突并查看 CI 将采用的标准。
+```
+
+例如，项目声明 `| C++ | C++20 |` 时，`.clang-format` 应写 `Standard: c++20`。校验通过后，工作流把 `c++20` 转为 `-std=c++20` 传给 clang-tidy。未启用 `cpp` 时该命令不输出标准。编译器和构建选项仍需通过项目构建验证。
 
 ## clang-format
 
 ### 项目排版基线
 
-`.clang-format` 以 LLVM 风格为基线，当前项目约定如下：
+模板的 `.clang-format` 以 LLVM 风格为基线。
 
 | 配置 | 约定 |
 | --- | --- |
 | `BasedOnStyle: LLVM` | 使用 LLVM 风格作为默认值 |
-| `Standard: c++17` | 按 C++17 语法解析 |
+| `Standard: c++NN` | 用项目声明的两位标准编号替换 `NN` |
 | `IndentWidth: 4` | 使用四个空格缩进 |
 | `AccessModifierOffset: -4` | `public:`、`private:`、`protected:`、`signals:` 和 `slots:` 相对类体左移四格 |
 | `ColumnLimit: 120` | 单行目标宽度为 120 列 |
@@ -32,37 +42,33 @@
 
 `.clang-format` 中以 `#` 开头的 `BinPackArguments` 和 `BinPackParameters` 仍是注释，不参与格式化，当前继续使用 LLVM 默认值。
 
-Qt 元对象宏和翻译宏的排版注意事项见 Qt 编码规范。`moc_*.cpp`、`ui_*.h` 和 `qrc_*.cpp` 属于 Qt 自动生成文件，提交前不应手工修改。
+使用 Qt 时，按项目启用的 Qt 编码规范处理元对象宏和翻译宏。`moc_*.cpp`、`ui_*.h` 和 `qrc_*.cpp` 属于 Qt 自动生成文件，提交前不应手工修改。
 
 ### Windows 本地安装
 
-使用 Windows Package Manager 安装 LLVM：
+使用 Windows Package Manager 安装 LLVM。需要指定版本时在安装命令中增加 `--version <版本号>`。
 
 ```powershell
-winget install LLVM.LLVM
+winget install --id LLVM.LLVM --exact
+# 安装 LLVM.LLVM，提供接下来用于排版检查和静态分析的 clang-format 与 clang-tidy。
 ```
 
-如果安装程序没有自动更新系统 `PATH`，以管理员身份打开 PowerShell，执行：
+如果安装程序未更新 `PATH`，可按实际安装目录为当前 PowerShell 会话补充路径。
 
 ```powershell
-$p = [Environment]::GetEnvironmentVariable("Path", "Machine")
-if ($p -notlike "*LLVM\bin*") {
-    [Environment]::SetEnvironmentVariable(
-        "Path",
-        "$p;C:\Program Files\LLVM\bin",
-        "Machine"
-    )
-}
+$env:Path = "C:\Program Files\LLVM\bin;$env:Path"
+# 优先使用刚安装的 LLVM，避免后续检查调用其他版本。
 ```
 
-重新打开 PowerShell 后验证：
+在同一会话中验证安装结果。
 
 ```powershell
 clang-format --version
 clang-tidy --version
+# 记录两项工具的版本，在检查代码前确认与 CI 的工具链一致。
 ```
 
-CI 使用 LLVM 23。若本地版本与 CI 不一致，应安装对应 LLVM 版本，避免本地和 CI 产生不同诊断。
+若本地版本与 CI 不一致，应按工作流的 `version` 选择对应的 LLVM 版本，避免产生不同诊断。
 
 ### 本地格式检查
 
@@ -70,12 +76,14 @@ CI 使用 LLVM 23。若本地版本与 CI 不一致，应安装对应 LLVM 版�
 
 ```powershell
 clang-format --dry-run --Werror --style=file path\to\file.cpp
+# 只检查排版差异，先确定需要修改的文件。
 ```
 
 自动修复单个文件：
 
 ```powershell
 clang-format -i --style=file path\to\file.cpp
+# 按项目规则原地格式化该文件，提交前复查差异。
 ```
 
 `--style=file` 会从当前文件所在目录向上查找 `.clang-format`。提交前应对本次修改涉及的 C/C++ 文件逐个执行检查。
@@ -89,15 +97,17 @@ clang-format -i --style=file path\to\file.cpp
 ```shell
 clang-tidy --version
 clang-tidy --verify-config
+# 先确认工具版本和规则有效，以免配置错误影响源码诊断。
 ```
 
-真实 CMake 目标应先生成 `compile_commands.json`，再执行：
+使用编译数据库时，先为真实构建目标生成 `build/compile_commands.json`。
 
 ```shell
 clang-tidy -p build path/to/file.cpp
+# 使用该目标的包含目录、编译宏和编译参数检查指定源文件。
 ```
 
-编译数据库能够提供 Qt 头文件路径、预处理宏和实际编译选项。没有编译数据库时，CI 通过 `extra-args: '-std=c++17'` 提供最低语言标准，不能完全代替真实目标的编译参数。
+CI 从 `.clang-format` 的 `Standard: c++NN` 取值，核对项目声明后通过 `extra-args` 传入 `-std=c++NN`。缺少编译数据库时，仍需单独提供目标所需的头文件路径和预处理宏。
 
 ### 当前规则分级
 
@@ -113,11 +123,9 @@ clang-tidy -p build path/to/file.cpp
 
 ### 触发条件
 
-`.github/workflows/cpp-linter.yml` 在以下情况下运行：
+模板的 `.github/workflows/cpp-linter.yml` 在分支推送以及 PR 打开、更新和重新打开时按路径触发。检查范围包括 C/C++ 文件、`.clang-format`、`.clang-tidy`、技术栈记录、项目设置、`tools/check_stack.py` 和该工作流。
 
-- `pull_request` 的 `opened`、`synchronize` 和 `reopened` 事件；
-- `push` 到 `main`、`master` 或 `develop`；
-- 变更涉及 C/C++ 源文件、头文件、`.clang-format`、`.clang-tidy` 或本工作流文件。
+工作流先运行技术栈检查。项目基线与 `.clang-format` 不一致时，检查失败。未启用 `cpp` 时，工作流跳过 Linter 步骤。
 
 ### 当前 Action 参数
 
@@ -125,11 +133,11 @@ clang-tidy -p build path/to/file.cpp
 
 | 参数 | 当前值 | 含义 |
 | --- | --- | --- |
-| `version` | `23` | 使用 LLVM 23 提供的 clang-format 和 clang-tidy |
+| `version` | 工作流指定的 LLVM 版本 | 选择配套的 clang-format 和 clang-tidy |
 | `extensions` | `c,h,C,H,cpp,hpp,cc,hh,c++,h++,cxx,hxx` | 参与检查的扩展名 |
 | `style` | `file` | 从仓库中的 `.clang-format` 读取排版规则 |
 | `tidy-checks` | 空字符串 | 仅使用根目录 `.clang-tidy` 的 `Checks` 配置 |
-| `extra-args` | `-std=c++17` | 向 clang-tidy 传递 C++17 语言标准 |
+| `extra-args` | `-std=c++NN` | 将校验通过的项目标准传给 clang-tidy |
 | `ignore-format` | 空字符串 | 当前没有额外的 clang-format 排除路径 |
 | `ignore-tidy` | 空字符串 | 当前没有额外的 clang-tidy 排除路径 |
 | `format-review` | `false` | 不创建 clang-format 的 PR Review |
@@ -141,7 +149,7 @@ clang-tidy -p build path/to/file.cpp
 
 Action 步骤使用 `id: linter`。最后一步读取 `steps.linter.outputs.checks-failed`，只要 clang-format 或 clang-tidy 报告失败项，作业就以退出码 1 结束。分支保护规则可以把该工作流设置为合并前的必需检查。
 
-当前工作流把 clang-format 和 clang-tidy 配置在同一个 Action 步骤中，文档不把它描述成两个独立的 GitHub Actions 步骤。Action 的具体执行顺序和输出格式以其版本文档为准。
+clang-format 和 clang-tidy 共用同一个 Action 步骤，具体执行顺序和输出格式以其版本文档为准。
 
 ### 权限与评论
 
