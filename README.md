@@ -1,6 +1,6 @@
 # Hub-Template
 
-这套模板提供 GitHub 协作流程、按需调用的 Agent 和可选技术栈规范。已有项目从[文档分层与迁移](docs/template.md)开始，新项目先填写[技术栈](docs/technology-stack.md)和[项目设置](docs/project/settings.toml)。
+这套模板提供 GitHub 协作流程、按需调用的 Agent 和可选技术栈规范。已有项目先核对[文件归属](docs/template.md)，再按[本地接入与更新](docs/template-sync.md)识别历史版本、预览差异和合并定制。新项目先填写[技术栈](docs/technology-stack.md)和[项目设置](docs/project/settings.toml)。
 
 整套文档按 `vX.Y.Z` 发布。当前源码版本见 [package.json](package.json) 的 `version`，稳定版以 Git 标签和 GitHub Releases 为准。下游项目可[独立管理产品版本](VERSIONING.md#独立产品版本)。
 

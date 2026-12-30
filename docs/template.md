@@ -1,12 +1,13 @@
 # 模板文档的维护与迁移
 
-使用模板时先区分哪些规则由大家共用，哪些选择只有项目自己能决定。一个文件只交给一方维护。下游保留自己的文件，在独立文件里补充规则。这里描述文件边界与手工接入步骤，当前没有跨仓库自动同步工具。
+使用模板时先区分哪些规则由大家共用，哪些选择只有项目自己能决定。一个文件只交给一方维护。下游保留自己的文件，在独立文件里补充规则。已有项目可按[本地接入与更新](template-sync.md)锁定历史版本并预览三方差异，也可按下表手工核对。
 
 ## 谁维护哪些内容
 
 | 内容 | 维护方 | 更新时的处理 |
 | --- | --- | --- |
-| `docs/` 下的 `agent-*.md`、`branching-guidelines.md`、`adr.md`、`diagrams/`、`template.md`、提交和发布指南，以及 `tools/` 和配套测试 | 模板 | 比较版本差异，连同配套检查更新 |
+| `docs/` 下的 `agent-*.md`、`branching-guidelines.md`、`adr.md`、`diagrams/`、`template.md`、`template-sync.md`、提交和发布指南，以及 `tools/` 和 `test/tools/` | 模板 | 比较版本差异，连同配套检查更新 |
+| `.hub-template.lock.json` | 下游项目的同步工具 | 首次接入时生成。后续更新与受管文件一起审查、提交和回滚 |
 | `docs/stacks/<模块>/` | 模板 | 仅选取已启用模块及其依赖。范例供参考，不作为项目事实 |
 | `AGENTS.md`、`CONTRIBUTING.md`、`VERSIONING.md` | 模板提供公共入口 | 新项目可直接采用。在已有入口中保留本地规则，迁到项目扩展后再对齐公共入口 |
 | 根 `README.md` 和 `docs/` 下的 `technology-stack.md`、`architecture.md`、`module-structure.md`、`testing-guidelines.md`、`project/`、`adr/` | 项目 | 初始化后自己维护。新增必填项单独补充，保留原文、决策编号和引用 |
