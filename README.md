@@ -6,6 +6,8 @@
 
 - [贡献指南](CONTRIBUTING.md)
   Issue、Commit、PR 和代码规范的入口说明。
+- [Codex 多 Agent 工作流](docs/agent-workflow.md)
+  多 Agent 角色、上下文交接、非线性状态迁移和项目级配置。
 - [版本控制规范](VERSIONING.md)
   版本号、版本发布和变更说明规则。
 - [分支规范](docs/branching-guidelines.md)

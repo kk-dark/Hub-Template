@@ -1,0 +1,15 @@
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
+
+[agents.implementer]
+config_file = "agents/implementer.toml"
+
+[agents.verifier]
+config_file = "agents/verifier.toml"
+
+[agents.reviewer]
+config_file = "agents/reviewer.toml"
+
+[agents.researcher]
+config_file = "agents/researcher.toml"
