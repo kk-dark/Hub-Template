@@ -1,6 +1,6 @@
 # 协调者的 GitHub 操作手册
 
-主 Agent 负责 Issue、分支和 PR。按用户已授权的范围连续完成操作，无需逐步重复确认。仅要求改文件、本地部署或测试时，在约定范围内交付分支和验证结果。创建 Issue 或测试分支本身不授权推送、创建 PR、评论、合并或删除分支。
+主 Agent 负责 Issue、分支和 PR。用户要求解决 Issue 时，默认连续完成开发、推送、用 `gh` 提交 PR、自审、等待 CI、合并和核验，无需逐步确认。用户明确要求仅本地、仅测试分支或仅提交 PR 时，按指定范围停止。单独创建 Issue 或只读调查不触发开发流程。
 
 以下 PowerShell 命令按阶段选用，每步成功后再继续。示例按同仓库工作分支编写。若使用 fork，分别核对推送仓库、PR 目标仓库和来源分支。
 
@@ -45,18 +45,37 @@ git diff --cached --stat
 ```powershell
 $sha = git rev-parse HEAD
 git push -u origin $branch
+if ($LASTEXITCODE -ne 0) { throw '推送失败，请核对远端状态' }
 $remoteRef = git ls-remote --exit-code origin "refs/heads/$branch"
-if (!$remoteRef -or $remoteRef.Split("`t")[0] -ne $sha) { throw '远端与本地 HEAD 不一致' }
+if ($LASTEXITCODE -ne 0 -or !$remoteRef -or $remoteRef.Split("`t")[0] -ne $sha) { throw '远端与本地 HEAD 不一致' }
 # 比对远端提交与 $sha，确保推送的是已验证的 HEAD。
 ```
 
-已有 PR 时沿用其数字编号 `$pr`。新建时，`$title` 概括整组改动，`$bodyFile` 指向按 [PR 模板](../.github/pull_request_template.md)填写的正文文件。写清动机、最终行为、验证命令和结果，链接适用的 [ADR](adr.md) 并说明状态变化。完整解决时填写 `Fixes #<议题编号>`，仅引用时写 `#<议题编号>`。
+协调者自行准备 `$title` 和 `$bodyFile`，用标题概括整组改动，按 [PR 模板](../.github/pull_request_template.md)填写动机、最终行为、验证命令和结果，链接适用的 [ADR](adr.md) 并说明状态变化。完整解决时填写 `Fixes #<议题编号>`，仅引用时写 `#<议题编号>`。
+
+直接使用 `gh` 非交互提交，不打开网页或让用户提交表单。若先前只生成了表单、请求超时或会话中断，先查远端，复用同仓库、同来源和目标分支的开放 PR。
 
 ```powershell
-$prUrl = gh pr create --repo $repo --base main --head $branch --title $title --body-file $bodyFile
-if ($LASTEXITCODE -ne 0) { throw '创建 PR 失败' }
-$pr = [int]($prUrl -split '/')[-1]
-# 从新 PR 的 URL 提取编号，后续查询与合并都指向这一条 PR。
+$env:GH_PROMPT_DISABLED = '1'
+$existing = @(gh pr list --repo $repo --state open --base main --head $branch --json number,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | .number')
+if ($LASTEXITCODE -ne 0 -or $existing.Count -gt 1) { throw '无法确定现有 PR，请核对远端' }
+# 禁用终端交互并查重，避免重试时重复提交或误用同名 fork 分支。
+
+if ($existing.Count -eq 1) {
+    $prRef = $existing[0]
+} else {
+    $prRef = gh pr create --repo $repo --base main --head $branch --title $title --body-file $bodyFile
+    if ($LASTEXITCODE -ne 0 -or !$prRef) { throw '创建结果不明，重试前先查远端' }
+}
+# 已有 PR 沿用原编号，新 PR 使用命令返回的 URL，确保后续检查指向同一条 PR。
+
+$created = gh pr view $prRef --repo $repo --json number,url,state,isCrossRepository,baseRefName,headRefName,headRefOid | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$created.number -or !$created.url -or $created.state -ne 'OPEN' -or
+    $created.isCrossRepository -or $created.baseRefName -cne 'main' -or
+    $created.headRefName -cne $branch -or $created.headRefOid -ne $sha) { throw 'PR 或提交与预期不符' }
+$pr = $created.number
+$created.url
+# 以 GitHub 返回的编号、URL 和最新 SHA 确认提交成功，随后继续自审和 CI 检查。
 ```
 
 有 ADR 时，在对应记录补上 PR 链接并核对 Issue、PR 与 ADR 的相互引用。更新后重新验证、提交、推送并复审最新差异。
@@ -93,7 +112,7 @@ if ($LASTEXITCODE -ne 0) { throw '自审记录提交失败' }
 
 ## 合并和核验
 
-先确认授权和 Squash 提交标题。合并前用[只读脚本](../tools/check_pr.py)核对同仓库 PR 的最新 SHA、标签、当前账号的自审 Comment、讨论、CI 和可合并状态。CI 总状态须为成功，且 `Agent workflow` 和 `commitlint` 在当前 PR 上的检查均已通过。仅有推送检查或早于本次 PR 的结果时继续等待。若项目调整必需任务，同步维护脚本的 `REQUIRED_JOBS` 和[测试](../test/tools/test_check_pr.py)。
+先核对任务范围和 Squash 提交标题。合并前用[只读脚本](../tools/check_pr.py)核对同仓库 PR 的最新 SHA、标签、当前账号的自审 Comment、讨论、CI 和可合并状态。CI 总状态须为成功，且 `Agent workflow` 和 `commitlint` 在当前 PR 上的检查均已通过。仅有推送检查或早于本次 PR 的结果时继续等待。若项目调整必需任务，同步维护脚本的 `REQUIRED_JOBS` 和[测试](../test/tools/test_check_pr.py)。
 
 ```powershell
 python -X utf8 -I tools/check_pr.py --repo $repo --pr $pr --branch $branch --sha $sha
