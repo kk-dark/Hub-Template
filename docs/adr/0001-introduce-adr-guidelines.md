@@ -2,8 +2,8 @@
 
 - 状态：Proposed
 - 日期：2026-12-25
-- 关联 Issue：无
-- 关联 PR：待关联
+- 关联 Issue：[#26](https://github.com/kk-dark/Hub-Template/issues/26)
+- 关联 PR：[#29](https://github.com/kk-dark/Hub-Template/pull/29)
 
 ## 背景与问题
 

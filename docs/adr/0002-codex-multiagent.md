@@ -3,11 +3,11 @@
 - 状态：Proposed
 - 日期：2026-12-30
 - 关联 Issue：[#28](https://github.com/kk-dark/Hub-Template/issues/28)
-- 关联 PR：待关联
+- 关联 PR：[#29](https://github.com/kk-dark/Hub-Template/pull/29)
 
 ## 背景与问题
 
-基线 `3bd97c1` 把需求、代码、验证和 GitHub 生命周期交给同一 Agent。长任务容易累积无关上下文，也缺少独立审查。本提案沿用 [ADR-0001](0001-introduce-adr-guidelines.md) 的独立文件布局，保留 Issue、测试、分支和 PR 约束。当前仅在测试分支验证，待维护者评审。
+基线 `3bd97c1` 把需求、代码、验证和 GitHub 生命周期交给同一 Agent。长任务容易累积无关上下文，也缺少独立审查。本提案沿用 [ADR-0001](0001-introduce-adr-guidelines.md) 的独立文件布局，保留 Issue、测试、分支和 PR 约束。初次验证在 `codex-multiagent` 分支完成。
 
 ## 决策
 
