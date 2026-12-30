@@ -40,8 +40,12 @@
 │       ├── researcher.toml
 │       ├── reviewer.toml
 │       └── verifier.toml
+├── AGENTS.md
 ├── docs/
 │   ├── adr.md
+│   ├── adr/
+│   │   ├── 0001-introduce-adr-guidelines.md
+│   │   └── 0002-codex-multiagent.md
 │   ├── agent-workflow.md
 │   ├── architecture.md
 │   ├── branching-guidelines.md
@@ -89,6 +93,7 @@
 | `commitlint.config.mjs` | 继承 commitlint 官方 Conventional Commits 规则。 |
 | `package.json`、`package-lock.json` | 锁定 commitlint 工具依赖和本地检查命令。 |
 | `README.md` | 项目简介、使用说明和快速入口。 |
+| `AGENTS.md` | Agent 共用的任务边界、ADR、验证和授权约束。 |
 | `CONTRIBUTING.md` | Issue、Commit、PR 和编码规范的入口说明。 |
 | `VERSIONING.md` | 版本号和发布版本的管理规则。 |
 
@@ -114,7 +119,8 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 
 | 文件 | 用途 |
 | --- | --- |
-| `adr.md` | 重大架构变更、关键取舍和技术选型的决策记录。 |
+| `adr.md` | ADR 适用范围、命名、状态、模板和提交规范。 |
+| `adr/` | 独立的决策记录，包括 [ADR-0001](adr/0001-introduce-adr-guidelines.md) 与 [ADR-0002](adr/0002-codex-multiagent.md)。 |
 | `agent-workflow.md` | Codex 多 Agent 角色、上下文分层、交接和状态迁移。 |
 | `architecture.md` | Qt 项目的分层、依赖方向、模块边界和测试约束。 |
 | `branching-guidelines.md` | 分支创建、命名、Pull Request 合并和分支删除规则。 |
@@ -153,6 +159,8 @@ Issue 模板只负责收集问题信息，具体提交和 PR 规则见 [贡献�
 CONTRIBUTING.md
 ├── 提交和 PR 规则
 ├── VERSIONING.md
+├── docs/adr.md
+│   └── docs/adr/ 下的独立决策记录
 ├── docs/cpp-api-design-guidelines.md
 │   └── 通用公共 C++ API 规则
 ├── docs/cpp-coding-guidelines.md
