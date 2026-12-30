@@ -1,9 +1,9 @@
 # ADR-0003 分离协作规范、可选技术栈和项目记录
 
-- 状态：Proposed
+- 状态：Accepted
 - 日期：2026-12-30
 - 关联 Issue：[#34](https://github.com/kk-dark/Hub-Template/issues/34)
-- 关联 PR：待关联
+- 关联 PR：[#38](https://github.com/kk-dark/Hub-Template/pull/38)
 
 ## 背景与问题
 
