@@ -6,6 +6,7 @@
 - 一个 Issue、工作分支和 Pull Request 只处理一个目标。新任务按[分支规范](docs/branching-guidelines.md)从最新默认分支建分支，续做时核对并沿用对应分支。
 - 主 Agent 负责范围、决策、汇总和 GitHub 操作。需要并行探索、隔离实现或独立验证与审查时，按[多 Agent 工作流](docs/agent-workflow.md)调用 `.codex/agents/` 中的角色。简单任务可单路完成。
 - 默认向新上下文只发任务卡。每个文件同时只有一个写入者，汇合后统一验证。子 Agent 不再分派，不暂存、提交、切换分支或改变远端状态。
+- 收到下游模板同步请求时，协调者按[下游同步指南](docs/agent-template-sync.md)核对可信模板副本、独立的下游目录、`OWNER/REPO` 和模板本地正式标签。先基于下游最新默认分支复算差异，缺项、冲突或无适用更新时不建单、不写远端。仅要求[本地操作](docs/template-sync.md)时保持离线。
 
 ## 架构与测试
 
