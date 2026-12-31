@@ -12,9 +12,10 @@ QUERY = """
 query($owner: String!, $repo: String!, $number: Int!) {
   repository(owner: $owner, name: $repo) {
     pullRequest(number: $number) {
-      number createdAt state isDraft isCrossRepository baseRefName baseRefOid headRefName headRefOid
+      number title body createdAt state isDraft isCrossRepository baseRefName baseRefOid headRefName headRefOid
       mergeable mergeStateStatus reviewDecision isInMergeQueue autoMergeRequest { enabledAt }
       labels(first: 100) { nodes { name } pageInfo { hasNextPage } }
+      closingIssuesReferences(first: 2) { nodes { number url } pageInfo { hasNextPage } }
       reviewThreads(first: 100) { nodes { isResolved } pageInfo { hasNextPage } }
       viewerLatestReview { state body commit { oid } }
       commits(last: 1) { nodes { commit {
@@ -80,7 +81,8 @@ def nodes(page):
     return page["nodes"]
 
 
-def check_pr(pr, branch, sha, settings_path=SETTINGS, *, base_sha=None):
+def check_ready(pr, branch, sha, settings_path=SETTINGS, *, base_sha=None):
+    """提交自审前先核对 PR、讨论和 CI。实际合并仍须通过 check_pr。"""
     base, required_jobs = read_github_settings(settings_path)
     if pr["state"] != "OPEN" or pr["isDraft"] or pr["isCrossRepository"]:
         raise ValueError("只支持同仓库、开放且非草稿的 PR")
@@ -94,11 +96,6 @@ def check_pr(pr, branch, sha, settings_path=SETTINGS, *, base_sha=None):
         raise ValueError("PR 已排队或已启用自动合并")
     if any(not thread["isResolved"] for thread in nodes(pr["reviewThreads"])):
         raise ValueError("PR 仍有未解决的讨论")
-
-    review = pr["viewerLatestReview"] or {}
-    if (review.get("state") != "COMMENTED" or (review.get("commit") or {}).get("oid") != sha
-            or f"自审通过 {sha}" not in review["body"].splitlines()):
-        raise ValueError("当前账号缺少对应最新 SHA 的自审通过 Comment")
 
     commit, = pr["commits"]["nodes"]
     rollup = commit["commit"]["statusCheckRollup"]
@@ -122,6 +119,18 @@ def check_pr(pr, branch, sha, settings_path=SETTINGS, *, base_sha=None):
     if (pr["mergeable"] != "MERGEABLE" or pr["mergeStateStatus"] != "CLEAN"
             or pr["reviewDecision"] not in (None, "APPROVED")):
         raise ValueError("PR 尚不可合并，请检查冲突、评审状态和分支保护")
+
+
+def reviewed(pr, sha):
+    review = pr["viewerLatestReview"] or {}
+    return (review.get("state") == "COMMENTED" and (review.get("commit") or {}).get("oid") == sha
+            and f"自审通过 {sha}" in review["body"].splitlines())
+
+
+def check_pr(pr, branch, sha, settings_path=SETTINGS, *, base_sha=None):
+    check_ready(pr, branch, sha, settings_path, base_sha=base_sha)
+    if not reviewed(pr, sha):
+        raise ValueError("当前账号缺少对应最新 SHA 的自审通过 Comment")
 
 
 if __name__ == "__main__":

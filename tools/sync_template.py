@@ -14,7 +14,7 @@ sys.path.insert(0, str(TOOLS))
 from check_pr import read_github_settings
 from check_stack import BASELINE, PROJECT_DOCS, SETTINGS, check_cpp_standard, enabled_stacks
 from sync_merge import merge_content, normalize
-from sync_source import Source, version_key
+from sync_source import Release, Source, version_key
 from sync_workspace import Workspace
 
 LOCK = ".hub-template.lock.json"
@@ -33,8 +33,13 @@ def read_settings(data):
         raise ValueError(f"{SETTINGS} 配置格式错误，{exc}") from exc
 
 
-def identify(source, work, stacks):
-    """同一版本须解释其他候选的全部匹配证据，避免仅按文件数推断混合来源。"""
+def identify(source, work, stacks, version=None, *, option="adopt --version"):
+    """先核实指定的接入版本。自动识别时，同一版本须解释其他候选的全部匹配证据。"""
+    if version is not None:
+        base = source.release(version)
+        if not base.files(stacks):
+            raise ValueError("指定版本中没有可接入的模板文件")
+        return base
     candidates = []
     evidence = set()
     for tag in source.tags:
@@ -49,7 +54,7 @@ def identify(source, work, stacks):
         print(f"候选 {tag}  一致 {len(matches)}/{len(files)}  本地差异 {', '.join(different) or '无'}")
     best = [release for release, matches in candidates if matches == evidence]
     if len(evidence) < 2 or len(best) != 1:
-        raise ValueError("历史来源不确定，未写入。核实基线后用 adopt --version vX.Y.Z 指定")
+        raise ValueError(f"历史来源不确定，未写入。核实基线后用 {option} vX.Y.Z 指定")
     return best[0]
 
 
@@ -176,35 +181,29 @@ def plan(source, work, base, target, previous, stacks, show_diff):
     return changes, conflicts
 
 
-def sync(args):
-    root = args.project.resolve(strict=True)
-    repo = args.source.resolve(strict=True)
-    if not root.is_dir() or root.is_relative_to(repo) or repo.is_relative_to(root):
-        raise ValueError("请提供两个独立且不嵌套的模板与项目目录")
-    source = Source(repo)
-    work = Workspace(root)
+def build_plan(
+    source: Source, work: Workspace, version: str | None, *,
+    show_diff: bool = False, allow_adopt: bool = False, from_version: str | None = None,
+) -> tuple[Release, Release, dict[str, bytes | None]]:
+    """只读核对基线和目标，返回三方合并计划。首次接入时在内存中确定基线。"""
     settings = read_settings(work.read(SETTINGS))
     stacks = sorted(enabled_stacks(settings))
     raw = work.read(LOCK)
-    if args.command == "adopt":
-        if raw is not None:
-            raise ValueError(f"已存在 {LOCK}，请使用 check 核对版本")
-        base = source.release(args.version) if args.version else identify(source, work, stacks)
-        if not base.files(stacks):
-            raise ValueError("指定版本中没有可接入的模板文件")
-        work.apply({LOCK: encode_lock(base.lock(stacks))})
-        print(f"已接入 {base.version}  {base.commit}  仅写入 {LOCK}")
-        return
-
     if raw is None:
-        raise ValueError(f"缺少 {LOCK}，请先用 adopt 确定历史版本")
-    base, previous = load_baseline(source, raw)
-    target = source.release(args.version or source.tags[-1])
+        if not allow_adopt:
+            raise ValueError(f"缺少 {LOCK}，请先用 adopt 确定历史版本")
+        base = identify(source, work, stacks, from_version, option="--from-version")
+        previous = stacks
+    else:
+        base, previous = load_baseline(source, raw)
+        if from_version is not None and from_version != base.version:
+            raise ValueError(f"--from-version 必须与 {LOCK} 中的 {base.version} 一致")
+    target = source.release(source.tags[-1] if version is None else version)
     if version_key(target.version) < version_key(base.version) or base.source != target.source:
         raise ValueError("目标版本低于基线或来源不同，回滚请同时恢复文件和锁")
     source.git("merge-base", "--is-ancestor", base.commit, target.commit)
     print(f"模板 {base.version} -> {target.version}  {target.commit}  启用模块 {stacks}")
-    changes, conflicts = plan(source, work, base, target, previous, stacks, args.command == "preview")
+    changes, conflicts = plan(source, work, base, target, previous, stacks, show_diff)
     missing = list(requirements(source, target, settings, work, changes, stacks))
     for item in missing:
         print(f"待补充  {item}")
@@ -212,9 +211,29 @@ def sync(args):
         print(f"冲突  {item}")
     if missing or conflicts:
         raise ValueError("请补充项目信息或解决冲突后重试，本次未写入")
-    if target.version != base.version or stacks != previous:
+    if raw is None or target.version != base.version or stacks != previous:
         changes[LOCK] = encode_lock(target.lock(stacks))
         print(f"更新  {LOCK}")
+    return base, target, changes
+
+
+def sync(args):
+    root = args.project.resolve(strict=True)
+    repo = args.source.resolve(strict=True)
+    if not root.is_dir() or root.is_relative_to(repo) or repo.is_relative_to(root):
+        raise ValueError("请提供两个独立且不嵌套的模板与项目目录")
+    source = Source(repo)
+    work = Workspace(root)
+    if args.command == "adopt":
+        stacks = sorted(enabled_stacks(read_settings(work.read(SETTINGS))))
+        if work.read(LOCK) is not None:
+            raise ValueError(f"已存在 {LOCK}，请使用 check 核对版本")
+        base = identify(source, work, stacks, args.version or None)
+        work.apply({LOCK: encode_lock(base.lock(stacks))})
+        print(f"已接入 {base.version}  {base.commit}  仅写入 {LOCK}")
+        return
+
+    _, _, changes = build_plan(source, work, args.version or None, show_diff=args.command == "preview")
     if not changes:
         print("无需更新")
     elif args.command == "update":

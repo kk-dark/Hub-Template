@@ -6,9 +6,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[2] / "tools/sync_template.py"
+with patch.object(sys, "path", [str(SCRIPT.parent), *sys.path]), patch.object(sys, "dont_write_bytecode", True):
+    import sync_template
+
 LOCK = ".hub-template.lock.json"
 SETTINGS = "docs/project/settings.toml"
 CPP = "docs/stacks/cpp/README.md"
@@ -62,7 +67,7 @@ class SyncTemplate(unittest.TestCase):
         self.source.mkdir()
         # 隔离调用者的 Git 工作树、提交钩子和换行设置。
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-        self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+        self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_ALLOW_PROTOCOL="")
         self.git("init", "-q")
         write(self.source, {SETTINGS: '[stacks]\nenabled = ["cpp"]\n'})
         self.publish(OLD, BEFORE)
@@ -100,6 +105,12 @@ class SyncTemplate(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, report)
         return report
 
+    def build_plan(self, project, version=None, **options):
+        with patch.object(os, "environ", self.env), redirect_stdout(None):
+            source = sync_template.Source(self.source)
+            work = sync_template.Workspace(project)
+            return sync_template.build_plan(source, work, version, **options)
+
     def check_lock(self, project, version, stacks, files):
         lock = json.loads((project / LOCK).read_text(encoding="utf-8"))
         self.assertEqual(lock["version"], version)
@@ -113,6 +124,62 @@ class SyncTemplate(unittest.TestCase):
             if path in files:
                 blobs[path] = oid
         self.assertEqual(lock["files"], blobs)
+
+    def test_plan_identifies_unlocked_baseline_without_writing(self):
+        project = self.project("首次同步", BEFORE, ["cpp"])
+        original = snapshot(project)
+        base, target, changes = self.build_plan(project, allow_adopt=True)
+        self.assertEqual((base.version, target.version), (OLD, NEW))
+        self.assertEqual(changes["AGENTS.md"], AFTER["AGENTS.md"].encode())
+        self.assertIsNone(changes["docs/agent-old.md"])
+        self.assertEqual(changes["docs/agent-new.md"], AFTER["docs/agent-new.md"].encode())
+        self.assertEqual(json.loads(changes[LOCK])["commit"], self.git("rev-parse", NEW))
+        self.assertEqual(snapshot(project), original)
+
+    def test_plan_requires_confirmed_baseline_for_mixed_evidence(self):
+        name = "tools/check_example.py"
+        project = self.project("混合版本", {**BEFORE, name: AFTER[name]})
+        original = snapshot(project)
+        with self.assertRaisesRegex(ValueError, "历史来源不确定"):
+            self.build_plan(project, NEW, allow_adopt=True)
+        base, target, changes = self.build_plan(project, NEW, allow_adopt=True, from_version=OLD)
+        self.assertEqual((base.version, target.version), (OLD, NEW))
+        self.assertNotIn(name, changes)
+        self.assertEqual(snapshot(project), original)
+
+    def test_plan_never_replaces_locked_baseline_with_from_version(self):
+        project = self.project("已有锁", AFTER)
+        self.sync(project, "adopt", "--version", NEW)
+        original = snapshot(project)
+        with self.assertRaisesRegex(ValueError, LOCK):
+            self.build_plan(project, NEW, allow_adopt=True, from_version=OLD)
+        _, _, changes = self.build_plan(project, NEW, allow_adopt=True, from_version=NEW)
+        self.assertEqual(changes, {})
+        self.assertEqual(snapshot(project), original)
+
+    def test_unlocked_current_version_is_opt_in_and_only_plans_lock(self):
+        project = self.project("尚未接入", AFTER)
+        original = snapshot(project)
+        for command in ("check", "preview", "update"):
+            with self.subTest(command=command):
+                self.assertIn(f"缺少 {LOCK}", self.sync(project, command, success=False))
+        with self.assertRaisesRegex(ValueError, LOCK):
+            self.build_plan(project, NEW, from_version=NEW)
+        _, _, changes = self.build_plan(project, NEW, allow_adopt=True)
+        self.assertEqual(set(changes), {LOCK})
+        self.assertEqual(json.loads(changes[LOCK])["version"], NEW)
+        self.assertEqual(snapshot(project), original)
+
+    def test_unlocked_plan_stops_on_conflict_or_missing_project_input(self):
+        for name, edits in (("冲突", {"tools/check_example.py": "print(3)\n"}),
+                            ("缺项", {"docs/project/agent-rules.md": ""})):
+            with self.subTest(project=name):
+                project = self.project(name, BEFORE)
+                write(project, edits)
+                original = snapshot(project)
+                with self.assertRaisesRegex(ValueError, "本次未写入"):
+                    self.build_plan(project, NEW, allow_adopt=True)
+                self.assertEqual(snapshot(project), original)
 
     def test_adopt_preview_and_update_independent_projects(self):
         for name, stacks in (("桌面 应用", ["cpp"]), ("服务", [])):
