@@ -20,6 +20,7 @@
 │   ├── template-sync.md
 │   ├── agent-github.md
 │   ├── agent-template-sync.md
+│   ├── agent-update-checks.md
 │   ├── agent-workflow.md
 │   ├── diagrams/
 │   ├── adr.md
@@ -48,6 +49,7 @@
 │   ├── check_version.py
 │   ├── sync_template.py
 │   ├── sync_pr.py
+│   ├── sync_notify.py
 │   ├── sync_identity.py
 │   ├── sync_github.py
 │   ├── sync_source.py
@@ -74,7 +76,8 @@
 | `docs/project/` | 项目自有设置、任务边界、编码和测试补充 |
 | `tools/check_agents.py` | 离线检查角色、ADR、文档链接和状态机 |
 | `tools/check_issue.py`、`tools/check_pr.py` | 建单前检查标题，合并前通过 `gh` 核实 PR 状态 |
-| `tools/check_stack.py`、`tools/check_version.py` | 核对项目入口、技术栈、版本递增和发布标签 |
+| `tools/check_stack.py`、`tools/check_version.py` | 核对项目入口、技术栈、版本递增和发布标签。`--context` 按启用项列出模块入口 |
+| `tools/sync_notify.py` | [定时或手动检查](agent-update-checks.md)已发布的模板变化，在下游创建或复用同步 Issue |
 | `tools/sync_template.py` | [接入、检查、预览和更新](template-sync.md)命令入口，核实锁和项目必填信息，生成同步计划 |
 | `tools/sync_pr.py`、`tools/sync_identity.py`、`tools/sync_github.py` | [下游同步交付](agent-template-sync.md)入口、仓库身份核对与 GitHub 操作，复用本地计划和 PR 合并检查 |
 | `tools/sync_source.py`、`tools/sync_merge.py`、`tools/sync_workspace.py` | 分别读取模板标签与文件对象、合并单个文件、复核并写入下游工作区 |

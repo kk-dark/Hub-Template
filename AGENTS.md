@@ -11,7 +11,7 @@
 ## 架构与测试
 
 - 重大架构、跨模块、公共 API/ABI、协议、数据格式、依赖方向和关键技术取舍，由协调者先按 [ADR 规范](docs/adr.md) 在 `docs/adr/` 新建独立的 `Proposed` 记录。途中发现新决策时同样执行，按评审结果更新状态。
-- 先核对[项目任务边界](docs/project/agent-rules.md)。技术任务按[项目设置](docs/project/settings.toml)和[实际技术栈](docs/technology-stack.md)选读相关 `docs/stacks/<模块>/README.md`、[编码约定](docs/project/coding-rules.md)与[测试入口](docs/testing-guidelines.md)。只向子 Agent 传递本次任务需要的规则。
+- 先核对[项目任务边界](docs/project/agent-rules.md)。技术任务按[项目设置](docs/project/settings.toml)和[实际技术栈](docs/technology-stack.md)运行 `python -X utf8 -I tools/check_stack.py --context`，从输出中选读相关模块入口、[编码约定](docs/project/coding-rules.md)与[测试入口](docs/testing-guidelines.md)。只向子 Agent 传递本次任务需要的规则。
 - 按[分层说明](docs/template.md)保留项目记录和本地补充。启用文档版本管理时每个 PR 按[版本规范](VERSIONING.md)递增一次，合并后由协调者核验合并提交、发布标签和 Release。
 - 代码和文档遵循 `CONTRIBUTING.md` 与适用的 `docs/` 规范。范围外缺陷保留证据，交协调者另建 Bug Issue 和分支，不混入本次改动。
 
