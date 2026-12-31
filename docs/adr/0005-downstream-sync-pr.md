@@ -1,9 +1,9 @@
 # ADR-0005 由协调者分步交付下游模板更新
 
-- 状态：Proposed
+- 状态：Accepted
 - 日期：2026-12-31
 - 关联 Issue：[#36](https://github.com/kk-dark/Hub-Template/issues/36)
-- 关联 PR：待关联
+- 关联 PR：[#40](https://github.com/kk-dark/Hub-Template/pull/40)
 
 ## 背景与问题
 
