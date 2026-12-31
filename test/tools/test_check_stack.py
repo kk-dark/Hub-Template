@@ -55,6 +55,29 @@ class CheckStack(unittest.TestCase):
                 self.assertEqual(result.stdout, f"c++{standard}\n")
                 self.assertEqual(result.stderr, "")
 
+    def test_context_lists_only_selected_entries_in_project_order(self):
+        self.write("docs/stacks/python/README.md", "# Python\n")
+        self.write(SETTINGS, 'stacks.enabled = ["python", "cpp", "qt"]')
+        result = self.run_cli("--context")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "docs/stacks/python/README.md\n"
+                         "docs/stacks/cpp/README.md\ndocs/stacks/qt/README.md\n")
+        self.assertEqual(result.stderr, "")
+
+    def test_context_ignores_installed_modules_when_none_selected(self):
+        self.write(SETTINGS, "stacks.enabled = []")
+        result = self.run_cli("--context")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(result.stderr, "")
+
+    def test_invalid_context_does_not_emit_partial_entries(self):
+        self.write(SETTINGS, 'stacks.enabled = ["cpp", "python"]')
+        result = self.run_cli("--context")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("docs/stacks/python/README.md", result.stderr)
+
     def test_cpp_only_ignores_disabled_modules_and_comments(self):
         self.write(SETTINGS, '[stacks]\nenabled = ["cpp"]')
         (self.root / "docs/stacks/qt/README.md").unlink()
@@ -79,7 +102,7 @@ class CheckStack(unittest.TestCase):
 
     def test_cli_rejects_mismatch_without_emitting_a_flag(self):
         self.write(".clang-format", "Standard: c++20")
-        for args in ((), ("--cpp-standard",)):
+        for args in ((), ("--cpp-standard",), ("--context",)):
             with self.subTest(args=args):
                 result = self.run_cli(*args)
                 self.assertNotEqual(result.returncode, 0)

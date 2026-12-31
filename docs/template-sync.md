@@ -4,6 +4,8 @@
 
 需要协调者在 GitHub 上创建或复用下游 Issue、工作分支和 PR 时，使用[下游同步指南](agent-template-sync.md)。两种入口共用同一套三方比较规则。
 
+[定时提醒与可复用 CI](agent-update-checks.md)均为可选项，工作流由下游单独维护。停用它们后，本页命令仍可使用。
+
 ## 先确认两个目录
 
 准备可信的模板完整副本和独立的下游项目。以下 PowerShell 示例从模板根目录运行，请把项目路径、目标标签替换为实际值。先在下游按本项目的要求建立工作分支，提交或备份未保存的定制，包括未跟踪文件。两个目录不要互相包含。
@@ -12,7 +14,7 @@
 $source = (Get-Location).Path
 $project = (Resolve-Path 'E:\Projects\MyApp').Path
 $tool = Join-Path $source 'tools/sync_template.py'
-$target = 'v2.1.0'
+$target = 'v2.3.0'
 git -C $source tag --list 'v*' --sort=-version:refname
 git -C $project status --short --branch
 # 核对模板的本地发布标签和下游工作分支，避免用错目录或更新到未审查的版本。

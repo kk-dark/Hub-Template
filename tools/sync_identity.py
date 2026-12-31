@@ -54,7 +54,7 @@ def _origin(root, role):
     return fetch
 
 
-def verify_identity(source: Path, project: Path, repo: str) -> None:
+def verify_identity(source: Path, project: Path, repo: str, *, expected_source=None) -> None:
     target = _slug(repo, "请提供有效的 GitHub 仓库名 OWNER/REPO")
     if target == "kk-dark/hub-template":
         raise ValueError("禁止将模板仓库作为下游写入目标")
@@ -65,7 +65,10 @@ def verify_identity(source: Path, project: Path, repo: str) -> None:
             raise ValueError("模板与下游共用 git-common-dir，请使用独立仓库")
     except OSError:
         raise ValueError("无法核对模板与下游 Git 目录") from None
-    if _origin(source, "模板") == target:
+    upstream = _origin(source, "模板")
+    if expected_source and upstream != expected_source.lower():
+        raise ValueError("模板 origin 与正式发布仓库不一致")
+    if upstream == target:
         raise ValueError("禁止将模板仓库作为下游写入目标")
     if _origin(project, "下游") != target:
         raise ValueError("下游 origin 与指定仓库不一致")

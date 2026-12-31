@@ -53,7 +53,7 @@ def check_cpp_standard(root, baseline):
     return standard
 
 
-def check_stack(root):
+def validate_project(root):
     root = root.resolve()
     try:
         settings = tomllib.loads(read_required(root, SETTINGS))
@@ -70,10 +70,17 @@ def check_stack(root):
         raise ValueError(f"{SETTINGS} 启用 release.doxygen_pages 时还须启用 cpp")
     for name in PROJECT_DOCS:
         read_required(root, name)
-    for name in enabled:
-        read_required(root, f"docs/stacks/{name}/README.md")
+    entries = [f"docs/stacks/{name}/README.md" for name in enabled]
+    for entry in entries:
+        read_required(root, entry)
     baseline = read_required(root, BASELINE)
     standard = check_cpp_standard(root, baseline) if "cpp" in enabled else ""
+    return standard, pages, entries
+
+
+def check_stack(root):
+    """保留原有调用方使用的两个返回值。"""
+    standard, pages, _ = validate_project(root)
     return standard, pages
 
 
@@ -82,12 +89,16 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--cpp-standard", action="store_true", help="只输出 C++ 标准，未启用 cpp 时无输出")
     mode.add_argument("--doxygen-pages", action="store_true", help="输出 Doxygen Pages 是否启用")
+    mode.add_argument("--context", action="store_true", help="按配置顺序逐行输出已启用模块的规范入口")
     args = parser.parse_args()
     try:
-        standard, pages = check_stack(ROOT)
+        standard, pages, entries = validate_project(ROOT)
     except (OSError, ValueError) as exc:
         raise SystemExit(f"FAIL  {exc}") from exc
-    if args.doxygen_pages:
+    if args.context:
+        for entry in entries:
+            print(entry)
+    elif args.doxygen_pages:
         print("true" if pages else "false")
     elif not args.cpp_standard:
         print("PASS  项目文档和技术栈配置校验通过")

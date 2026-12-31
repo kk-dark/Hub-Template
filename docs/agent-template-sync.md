@@ -1,8 +1,10 @@
 # 由协调者更新下游项目
 
-> 请用可信模板副本 `E:\Templates\Hub-Template` 的 `v2.2.0` 更新下游 `E:\Projects\MyApp`（`team/MyApp`），保留项目定制，按下游规则验证、提交 PR 并在满足条件后合并。
+> 请用可信模板副本 `E:\Templates\Hub-Template` 的 `v2.3.0` 更新下游 `E:\Projects\MyApp`（`team/MyApp`），保留项目定制，按下游规则验证、提交 PR 并在满足条件后合并。
 
 协调者接到这类指令后负责完成以下步骤。仅要求提交 PR 时，在核实 PR 后停止。仅要求本地接入、预览或更新时，使用[离线命令](template-sync.md)。下文的路径、仓库和正式标签均为示例。每步成功并核实结果后再继续。
+
+从[更新提醒](agent-update-checks.md)开始时，先核对下游仓库、Issue 中的版本和完整模板提交。已有开放任务将被复用。提醒后默认分支可能已变化，仍须重新计算差异。已关闭的任务先查明原因，由维护者决定是否重开。
 
 ## 确认来源和目标
 
@@ -12,7 +14,7 @@
 $source = (Resolve-Path 'E:\Templates\Hub-Template').Path
 $project = (Resolve-Path 'E:\Projects\MyApp').Path
 $repo = 'team/MyApp'
-$target = 'v2.2.0'
+$target = 'v2.3.0'
 $tool = Join-Path $source 'tools/sync_pr.py'
 $common = @('--source', $source, '--project', $project, '--repo', $repo, '--version', $target)
 gh auth status --hostname github.com

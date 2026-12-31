@@ -31,7 +31,12 @@
 | 项目 | `stacks.enabled` | 项目补充 |
 | --- | --- | --- |
 | 桌面应用 | `["cpp", "qt", "cmake"]` | 技术栈记录 C++20、Qt 6 和实际 CMake 版本，格式配置为 `c++20`。在测试扩展中写清界面测试命令 |
+| Python 服务 | `["python"]` | 从 `docs/stacks/python/README.md` 进入，按项目记录解释器、依赖和测试命令。可运行该模块的 `example.md` 示例。仅运行协作检查工具无需启用此模块 |
 | 只采用协作规则的服务 | `[]` | 技术栈记录服务语言及运行时，测试扩展写本项目的命令。移除 C++ Linter、Doxygen 工作流和不需要的工具文件 |
+
+首次从整仓模板创建项目时，按上表移除不需要的模块和专用配置。后续三方同步只分发启用的模块，停用不会自动删除本地文件。用[角色入口清单](agent-workflow.md#上下文分层)核对实际选择。
+
+已有项目新增模块时，在下游工作分支用原设置[建立或核对模板锁](template-sync.md#首次接入)。再修改 `stacks.enabled`，从含该模块的正式版本在本地执行 `preview` 和 `update`。将设置、模块文件和锁放入同一 PR，避免检查遇到已启用却缺少入口的模块。合并后提醒按新设置运行。
 
 ## 升级时一起检查
 
@@ -40,6 +45,7 @@
 | 角色与交接 | `.codex/`、`AGENTS.md`、`docs/agent-workflow.md`、`docs/diagrams/` 和 `tools/check_agents.py`。角色注册要匹配，图和交接表要一致 |
 | Issue 分类 | `.github/ISSUE_TEMPLATE/`、贡献指南、`tools/check_issue.py`、`test/tools/test_check_issue.py`。本地化模板时保留任务类型，核对本地标签 |
 | 合并条件 | `github.base_branch`、`github.required_jobs`、GitHub 保护规则、工作流触发分支与任务名、`tools/check_pr.py` 和测试。不要仅为通过检查而移除必要任务 |
+| 更新提醒与复用检查 | 按[调用指南](agent-update-checks.md)在下游单独审查工作流文件、固定提交、仓库变量和权限。更换 CI 时以实际 PR 检查名更新必需任务 |
 | 技术栈 | `docs/stacks/`、项目技术栈、构建配置、`.clang-format`、检查与文档工作流。执行 `tools/check_stack.py` 和本项目测试 |
 | 版本 | [版本控制规范](../VERSIONING.md)、版本元数据、`tools/check_version.py`、发布工作流。下游保留自己的发布历史 |
 

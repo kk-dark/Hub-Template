@@ -1,0 +1,35 @@
+name: Reusable agent checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: 检查角色、ADR 和状态机
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 检出调用仓库和版本历史
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 检查仓库中的协作配置
+        run: python3 -I tools/check_agents.py
+      - name: 核对技术栈和项目入口
+        run: python3 -I tools/check_stack.py
+      - name: 核对文档版本和 PR 递增
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            test -n "$BASE_SHA"
+            python3 -I tools/check_version.py --base "$BASE_SHA"
+          else
+            python3 -I tools/check_version.py
+          fi
+      - name: 离线验证协作工具和合并条件
+        run: python3 -I -m unittest discover -s test/tools -v

@@ -208,12 +208,16 @@ class Project:
             yield Workspace(root)
 
 
-def run(args):
+def prepare_environment():
     for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_NAMESPACE",
                 "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GH_REPO"):
         os.environ.pop(key, None)
     os.environ.update(GH_HOST="github.com", GH_PROMPT_DISABLED="1", GIT_TERMINAL_PROMPT="0",
                       GIT_NO_REPLACE_OBJECTS="1", GIT_LITERAL_PATHSPECS="1")
+
+
+def run(args):
+    prepare_environment()
     source = Source(args.source.resolve(strict=True))
     project = Project(args.project.resolve(strict=True))
     verify_identity(source.root, project.root, args.repo)

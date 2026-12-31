@@ -4,9 +4,11 @@
 
 也可以用一句话请协调者[同步下游项目并交付 PR](docs/agent-template-sync.md)。将示例中的两个路径、仓库名和本地正式标签换成实际值。
 
-> 请用可信模板副本 `E:\Templates\Hub-Template` 的 `v2.2.0` 更新下游 `E:\Projects\MyApp`（`team/MyApp`），保留项目定制，按下游规则验证、提交 PR 并在满足条件后合并。
+> 请用可信模板副本 `E:\Templates\Hub-Template` 的 `v2.3.0` 更新下游 `E:\Projects\MyApp`（`team/MyApp`），保留项目定制，按下游规则验证、提交 PR 并在满足条件后合并。
 
 只需在本地操作时，`adopt`、`check`、`preview` 和 `update` 均不联网。
+
+多个项目可以分别选用[更新提醒和可复用 CI](docs/agent-update-checks.md)。定时提醒默认关闭，可先在 Actions 手动预览。有适用更新才在下游建单，已有同版本任务时复用。
 
 整套文档按 `vX.Y.Z` 发布。当前源码版本见 [package.json](package.json) 的 `version`，稳定版以 Git 标签和 GitHub Releases 为准。下游项目可[独立管理产品版本](VERSIONING.md#独立产品版本)。
 
@@ -32,7 +34,7 @@
 - [项目任务边界](docs/project/agent-rules.md)、[编码约定](docs/project/coding-rules.md)
 - [发布说明模板](docs/changelog-template.md)、[git-cliff 变更记录](docs/git-cliff.md)
 
-按项目设置只读取启用模块的 `docs/stacks/<模块>/README.md`。模板附带 `cpp`、`qt`、`cmake`，可从[维护与迁移说明](docs/template.md)查看选用条件。实际版本、架构和依赖由项目维护。
+按项目设置只读取启用模块的 `docs/stacks/<模块>/README.md`。模板附带 `cpp`、`qt`、`cmake`、`python`，可从[维护与迁移说明](docs/template.md)查看选用条件。实际版本、架构和依赖由项目维护。
 
 ## 协作案例
 

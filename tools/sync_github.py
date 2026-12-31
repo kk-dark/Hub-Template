@@ -39,6 +39,13 @@ class Task:
     def title(self):
         return f"chore(sync): 同步项目模板至 {self.version}"
 
+    def issue_body(self, details=""):
+        check_issue(self.title)
+        return (f"{self.marker}\n\n## 维护目标与范围\n\n同步到 {self.version}（`{self.commit}`），"
+                f"保留本地补充与未启用模块。{details}\n\n## 验收标准\n\n"
+                "- [ ] 复核差异、项目补充和模板锁，完成项目验证。\n"
+                "- [ ] 通过最新提交的审查与 CI，合并并核对默认分支和远端清理。")
+
     def validate_pr(self, pr, issue):
         lines = pr["body"].splitlines()
         require(pr["body"] == report_body("\n".join(lines[:-1])), "PR 说明有变化，请核对现有内容")
@@ -68,14 +75,10 @@ class Task:
         return body
 
 
-class GitHub:
+class Repository:
     def __init__(self, repo, project):
         self.repo = repo
         self.project = project
-        self.info = self.read("repo", "view", repo, "--json",
-                              "nameWithOwner,defaultBranchRef,squashMergeAllowed,deleteBranchOnMerge")
-        require(self.info["nameWithOwner"].casefold() == repo.casefold(), "GitHub 返回的下游仓库不符")
-        self.base = self.info["defaultBranchRef"]["name"]
 
     def gh(self, *args, body=None):
         return subprocess.run(["gh", *args], cwd=self.project, input=body, stdout=subprocess.PIPE,
@@ -89,6 +92,23 @@ class GitHub:
         require(match, "返回的 GitHub 地址与下游仓库不符")
         return int(match[1])
 
+    def find_issue(self, task):
+        # 分页读取真实记录，避免创建响应丢失后因搜索索引延迟重复建单。
+        pages = self.read("api", f"repos/{self.repo}/issues?state=all&per_page=100", "--paginate", "--slurp")
+        matches = [row["number"] for page in pages for row in page if "pull_request" not in row
+                   and (task.marker in (row["body"] or "").splitlines() or row["title"] == task.title)]
+        require(len(matches) <= 1, "存在多个同目标 Issue，请先核对")
+        return matches[0] if matches else None
+
+
+class GitHub(Repository):
+    def __init__(self, repo, project):
+        super().__init__(repo, project)
+        self.info = self.read("repo", "view", repo, "--json",
+                              "nameWithOwner,defaultBranchRef,squashMergeAllowed,deleteBranchOnMerge")
+        require(self.info["nameWithOwner"].casefold() == repo.casefold(), "GitHub 返回的下游仓库不符")
+        self.base = self.info["defaultBranchRef"]["name"]
+
     def check_policy(self):
         require(self.info["deleteBranchOnMerge"] and self.info["squashMergeAllowed"],
                 "下游需要允许 Squash 和自动删除远端工作分支")
@@ -96,23 +116,15 @@ class GitHub:
         require(label["name"] == "人工审核", "下游缺少人工审核标签")
 
     def issue(self, task, create=False):
-        # 分页读取真实记录，避免创建响应丢失后因搜索索引延迟重复建单。
-        pages = self.read("api", f"repos/{self.repo}/issues?state=all&per_page=100", "--paginate", "--slurp")
-        matches = [row["number"] for page in pages for row in page if "pull_request" not in row
-                   and (task.marker in (row["body"] or "").splitlines() or row["title"] == task.title)]
-        require(len(matches) <= 1, "存在多个同目标 Issue，请先核对")
-        if not matches:
+        number = self.find_issue(task)
+        if not number:
             require(create, "未找到对应下游 Issue，不能认领已有分支或 PR")
-            check_issue(task.title)
-            body = (f"{task.marker}\n\n## 维护目标与范围\n\n同步到 {task.version} （`{task.commit}`），"
-                    "保留本地补充与未启用模块。\n\n## 验收标准\n\n"
-                    "- [ ] 复核差异、项目补充和模板锁，完成项目验证。\n"
-                    "- [ ] 通过最新提交的审查与 CI，合并并核对默认分支和远端清理。")
-            url = self.gh("issue", "create", "--repo", self.repo, "--title", task.title, "--body-file", "-", body=body)
-            matches = [self.number(url, "issues")]
-        issue = self.read("issue", "view", str(matches[0]), "--repo", self.repo,
+            url = self.gh("issue", "create", "--repo", self.repo, "--title", task.title, "--body-file", "-",
+                          body=task.issue_body())
+            number = self.number(url, "issues")
+        issue = self.read("issue", "view", str(number), "--repo", self.repo,
                           "--json", "number,url,state,title,body")
-        require(issue["number"] == matches[0] == self.number(issue["url"], "issues")
+        require(issue["number"] == number == self.number(issue["url"], "issues")
                 and task.marker in issue["body"].splitlines()
                 and issue["title"] == task.title and issue["state"] == "OPEN", "Issue 已关闭或任务标识不符")
         print(f"下游 Issue  {issue['url']}")

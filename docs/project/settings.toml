@@ -2,7 +2,7 @@
 [github]
 base_branch = "main"
 required_jobs = [
-    { workflow = "Agent workflow", job = "检查角色、ADR 和状态机" },
+    { workflow = "Agent workflow", job = "协作 / 检查角色、ADR 和状态机" },
     { workflow = "commitlint", job = "检查 Commit 信息" },
 ]
 
