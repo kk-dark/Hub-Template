@@ -22,5 +22,5 @@ permissions:
 jobs:
   check:
     name: 协作
-    # 在本次 PR 中验证下游调用语法，使用已经检查过的复用工作流提交。
-    uses: kk-dark/Hub-Template/.github/workflows/agent-ci.yml@3f7151672d4276c86a0232c2e9563ae39d6c65da
+    # 同仓库调用固定在本次事件提交。跨仓库调用见 docs/agent-update-checks.md。
+    uses: ./.github/workflows/agent-ci.yml

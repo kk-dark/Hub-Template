@@ -1,0 +1,71 @@
+name: Template updates
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 只预览，不在下游创建 Issue
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+concurrency:
+  group: template-updates-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: >-
+      github.repository != 'kk-dark/Hub-Template' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' || vars.HUB_TEMPLATE_UPDATES == 'true')
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions 表达式比较字符串时忽略大小写，检出前再精确核对引用。
+      - name: 核对默认分支名
+        run: test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH"
+      - name: 检出下游默认分支的审定提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: project
+          persist-credentials: false
+      - name: 读取公开模板的历史和标签，不检出模板代码
+        run: git clone --no-checkout https://github.com/kk-dark/Hub-Template.git template
+      - name: 用下游已审查的工具检查正式发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          options=()
+          if [ "$DRY_RUN" != false ]; then options+=(--dry-run); fi
+          python3 -I project/tools/sync_notify.py --source template --project project \
+            --repo "$GITHUB_REPOSITORY" "${options[@]}"
+
+  # 模板自身只允许手动运行隔离验证，永远不向模板建单。
+  verify:
+    if: >-
+      github.repository == 'kk-dark/Hub-Template' && github.event_name == 'workflow_dispatch' &&
+      inputs.dry_run && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 核对默认分支名
+        run: test "$GITHUB_REF" = "refs/heads/$DEFAULT_BRANCH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 在临时下游验证提醒、去重和 PR 恢复
+        run: python3 -I -m unittest discover -s test/tools -p test_sync_notify.py -v
